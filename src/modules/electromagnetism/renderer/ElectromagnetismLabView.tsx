@@ -15,9 +15,11 @@ import {
   fieldAt,
   fmtNum,
   getLabelOf,
+  getMagneticSources,
   getTermList,
   railMotorState,
   solveCircuit,
+  traceMagneticFieldLines,
 } from '../engine/NodalSolver';
 import { buildSchematicSVG } from '../engine/SchematicLayout';
 import {
@@ -95,6 +97,7 @@ export const ElectromagnetismLabView: React.FC<Props> = ({ mode }) => {
     snapGrid: true,
     canvasBg: 'paper' as 'paper' | 'dark',
     showSchematicDrawer: false,
+    showMagneticField: false,
   });
 
   const [leftSidebarOpen, setLeftSidebarOpen] = useState(true);
@@ -397,14 +400,19 @@ export const ElectromagnetismLabView: React.FC<Props> = ({ mode }) => {
               }
             }
           }
-          if (it.type === 'bar') {
+          if (it.type === 'bar' && dragRef.current?.kind !== 'move' && dragRef.current?.kind !== 'rotate') {
             const interaction = barInteraction(it, prev, currentSim);
             if (interaction) {
-              const target = interaction.attract ? 10 : 180;
+              const target = interaction.attract ? 16 : 210;
               const move = interaction.attract ? interaction.gap > target : interaction.gap < target;
-              if (move) {
+              if (move && Math.abs(interaction.wheelSpeed) > 0.03) {
                 changed = true;
-                return { ...it, x: it.x + interaction.dir * 1.2 };
+                const rad = ((it.angle || 0) * Math.PI) / 180;
+                return {
+                  ...it,
+                  x: it.x + interaction.wheelSpeed * Math.cos(rad),
+                  y: it.y + interaction.wheelSpeed * Math.sin(rad),
+                };
               }
             }
           }
@@ -1115,8 +1123,21 @@ export const ElectromagnetismLabView: React.FC<Props> = ({ mode }) => {
           ) : null}
         </div>
 
-        {/* Right Actions: Schematic Toggle & Right Panel Toggle */}
+        {/* Right Actions: Magnetic Field Mode Toggle, Schematic Toggle & Right Panel Toggle */}
         <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => setOpts({ ...opts, showMagneticField: !opts.showMagneticField })}
+            className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 border cursor-pointer ${
+              opts.showMagneticField
+                ? 'bg-sky-500 text-slate-950 border-sky-500 shadow-xs'
+                : 'border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-800'
+            }`}
+            title="Bật/Tắt chế độ xem Đường sức từ & Phổ từ trường"
+          >
+            <Magnet className="w-3.5 h-3.5" />
+            <span>Đường sức từ</span>
+          </button>
+
           <button
             onClick={() => setOpts({ ...opts, showSchematicDrawer: !opts.showSchematicDrawer })}
             className={`px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 border cursor-pointer ${
@@ -1289,6 +1310,89 @@ export const ElectromagnetismLabView: React.FC<Props> = ({ mode }) => {
                 }
               />
             )}
+
+            {/* Magnetic Field Lines & Vector Compass Grid Visualization Layer */}
+            {opts.showMagneticField && (() => {
+              const magSources = getMagneticSources(items, sim);
+              const fieldCurves = traceMagneticFieldLines(items, sim);
+              const gridStep = 75;
+              const startX = Math.floor((viewport.x - 80) / gridStep) * gridStep;
+              const endX = viewport.x + viewW + 80;
+              const startY = Math.floor((viewport.y - 80) / gridStep) * gridStep;
+              const endY = viewport.y + viewH + 80;
+              const needles: { x: number; y: number; deg: number; op: number }[] = [];
+
+              for (let gx = startX; gx <= endX; gx += gridStep) {
+                for (let gy = startY; gy <= endY; gy += gridStep) {
+                  const B = fieldAt(gx, gy, items, sim);
+                  const mag = Math.hypot(B.x, B.y);
+                  const deg = (Math.atan2(B.y, B.x) * 180) / Math.PI;
+                  const op = Math.min(0.85, Math.max(0.2, Math.log10(1 + mag * 4) * 0.55));
+                  needles.push({ x: gx, y: gy, deg, op });
+                }
+              }
+
+              return (
+                <g pointerEvents="none">
+                  {/* Micro Iron-Filing / Vector Compass Grid */}
+                  {needles.map((nd, idx) => (
+                    <g
+                      key={`nd-${idx}`}
+                      transform={`translate(${nd.x} ${nd.y}) rotate(${nd.deg.toFixed(1)})`}
+                      opacity={nd.op.toFixed(2)}
+                    >
+                      <line x1="-11" y1="0" x2="11" y2="0" stroke="#0284c7" strokeWidth="1.5" />
+                      <polygon points="12,0 6,-3 6,3" fill="#ef4444" />
+                    </g>
+                  ))}
+
+                  {/* Continuous Streamlines from North to South poles */}
+                  {fieldCurves.map((ln, idx) => (
+                    <g key={`fl-${idx}`}>
+                      <path
+                        d={ln.d}
+                        fill="none"
+                        stroke="#0ea5e9"
+                        strokeWidth="2.1"
+                        strokeDasharray="6 4"
+                        strokeOpacity="0.82"
+                      />
+                      <g
+                        transform={`translate(${ln.arrowX.toFixed(1)} ${ln.arrowY.toFixed(
+                          1
+                        )}) rotate(${ln.arrowDeg.toFixed(1)})`}
+                      >
+                        <polygon points="7,0 -4,-4.2 -4,4.2" fill="#0284c7" />
+                      </g>
+                    </g>
+                  ))}
+
+                  {/* Active Pole Badges (N / S) in World Coordinates */}
+                  {magSources.map((src, idx) => (
+                    <g key={`pole-${idx}`} opacity="0.9">
+                      <circle
+                        cx={src.northX}
+                        cy={src.northY}
+                        r="14"
+                        fill="#ef4444"
+                        fillOpacity="0.22"
+                        stroke="#ef4444"
+                        strokeWidth="1.5"
+                      />
+                      <circle
+                        cx={src.southX}
+                        cy={src.southY}
+                        r="14"
+                        fill="#3b82f6"
+                        fillOpacity="0.22"
+                        stroke="#3b82f6"
+                        strokeWidth="1.5"
+                      />
+                    </g>
+                  ))}
+                </g>
+              );
+            })()}
 
             {/* Wires & Animated Electron Stream */}
             <g>
@@ -2158,6 +2262,19 @@ export const ElectromagnetismLabView: React.FC<Props> = ({ mode }) => {
 
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                     <div className="font-bold">Tùy chọn mô phỏng</div>
+                    <label className="flex items-center justify-between cursor-pointer">
+                      <span className="font-semibold text-sky-600 dark:text-sky-400">
+                        Xem đường sức từ & Từ trường
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={opts.showMagneticField}
+                        onChange={(e) =>
+                          setOpts({ ...opts, showMagneticField: e.target.checked })
+                        }
+                        className="accent-sky-500"
+                      />
+                    </label>
                     <label className="flex items-center justify-between cursor-pointer">
                       <span>Hạt Electron chạy trên dây</span>
                       <input

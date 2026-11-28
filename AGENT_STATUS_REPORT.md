@@ -1,14 +1,50 @@
 # AGENT STATUS REPORT - Virtual Physics Lab 2.5D
 
-**Cập nhật lần cuối:** 2026-11-28 15:52 (+07:00)  
+**Cập nhật lần cuối:** 2026-11-28 17:06 (+07:00)  
 **Vai trò Agent:** Senior Fullstack Developer (`React 19` + `TypeScript` + `Tailwind CSS v4` + `pnpm`)  
-**Trạng thái tổng quan:** 🟢 **HOÀN TẤT TÍNH NĂNG KÉO DÀI / UỐN CONG DÂY DẪN & KÉO ĐỔI VỊ TRÍ ĐẦU CỰC KẾT NỐI TRỰC TIẾP**
+**Trạng thái tổng quan:** 🟢 **HOÀN TẤT ĐỘNG LỰC HỌC VECTOR TỪ TRƯỜNG 2D THỰC TẾ (COULOMB MAGNETIC POLE FORCE) CHO MỌI GÓC XOAY**
 
 ---
 
 ## 1. Danh mục Nhiệm vụ Đã Hoàn thành
 
-### Nhiệm vụ 11 (Mới nhất): Tự do Kéo dài / Uốn cong Dây dẫn & Đổi vị trí Kết nối khi Chọn Dây
+### Nhiệm vụ 13 (Mới nhất): Sửa lỗi Chiều Lực Hút / Đẩy khi Xoay Dọc & Nâng cấp Động lực học Vector Từ trường Thực tế 2D
+- **Tệp đã cập nhật:**
+  - [src/modules/electromagnetism/engine/NodalSolver.ts](file:///d:/Documents/laboratory/src/modules/electromagnetism/engine/NodalSolver.ts)
+  - [src/modules/electromagnetism/renderer/TactileDeviceSVG.tsx](file:///d:/Documents/laboratory/src/modules/electromagnetism/renderer/TactileDeviceSVG.tsx)
+  - [src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx](file:///d:/Documents/laboratory/src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx)
+- **Nguyên nhân lỗi trong ảnh & Giải pháp Vật lý thực tế đã áp dụng:**
+  1. **Nguyên nhân lỗi cũ:** Trước đây hàm `barInteraction` dùng biểu thức 1D `side = barSrc.cx >= target.cx ? 1 : -1` (chỉ xét bên trái/phải theo trục X). Khi người dùng xoay dọc thanh nam châm ($90^\circ$) và đặt **phía dưới** Cuộn dây lõi sắt (cực `S` của lõi điện từ đối diện cực `N` của nam châm), khoảng cách là theo trục dọc $Y$ nhưng dấu `side` theo trục $X$ lại bị ngược làm xe nam châm vừa báo `HÚT` vừa trượt ra xa.
+  2. **Giải pháp Vật lý Vector 2D Thực tế (`Pairwise Magnetic Pole Coulomb Force`):**
+     - Tính tổng hợp lực từ 2D thực tế $\vec{F} = (F_x, F_y)$ tác dụng lên hai cực $(N, S)$ của nam châm từ tất cả các cực từ khác trên bàn theo định luật nghịch đảo bình phương khoảng cách:
+       $$\vec{F} = \sum_{i \in \{N,S\}} \sum_{j \in \{N,S\}} k \frac{q_i q_j}{r_{ij}^2 + \epsilon^2} \hat{r}_{ij}$$
+     - **Xác định Hút / Đẩy bằng tích vô hướng 2D:** Chiếu hợp lực $\vec{F}$ lên vectơ nối tâm hai thiết bị. Nếu $\vec{F} \cdot (\vec{r}_{target} - \vec{r}_{bar}) > 0 \Rightarrow$ **HÚT (`N ↔ S`)**; nếu $< 0 \Rightarrow$ **ĐẨY (`N ↔ N` hoặc `S ↔ S`)**.
+     - **Chuyển động trượt trên bánh xe theo hình chiếu lực (`Wheel-Axis Force Projection`):** Chiếu trực tiếp vectơ hợp lực $\vec{F}$ lên trục lăn của bánh xe nam châm $(\cos\theta, \sin\theta)$: $v_{wheel} \propto \vec{F} \cdot \hat{u}_{wheel}$. Nhờ đó, dù nam châm đặt ở bên trái, bên phải, phía trên, phía dưới hay nằm chéo ở bất kỳ góc nào ($0^\circ..360^\circ$), जब báo **HÚT (`N ↔ S`)** xe nam châm sẽ **luôn lăn tiến lại gần** cực trái dấu, và khi báo **ĐẨY (`N ↔ N` / `S ↔ S`)** xe sẽ **lăn lùi ra xa** chuẩn xác 100%!
+  3. **Hiển thị rõ cặp cực tương tác trên thiết bị:** Nhãn trạng thái trên nam châm hiển thị rõ **`HÚT (N ↔ S)`** (màu xanh lá) hoặc **`ĐẨY (N ↔ N)` / `ĐẨY (S ↔ S)`** (màu đỏ) và luôn tự động xoay đứng thẳng dễ đọc ở mọi góc độ.
+
+---
+
+### Nhiệm vụ 12: Đồng bộ Cực Từ theo Góc xoay Thiết bị 360° & Chế độ Trực quan hóa Đường Sức Từ / Từ Trường
+- **Tệp đã cập nhật:**
+  - [src/modules/electromagnetism/engine/NodalSolver.ts](file:///d:/Documents/laboratory/src/modules/electromagnetism/engine/NodalSolver.ts) (Nâng cấp `getMagneticSources`, `fieldAt`, `traceMagneticFieldLines`, `barInteraction`)
+  - [src/modules/electromagnetism/renderer/TactileDeviceSVG.tsx](file:///d:/Documents/laboratory/src/modules/electromagnetism/renderer/TactileDeviceSVG.tsx) (Chống lộn ngược chữ `N`/`S` khi xoay nam châm 180° & bù góc xoay vỏ la bàn)
+  - [src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx](file:///d:/Documents/laboratory/src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx) (Thêm nút chế độ **Đường sức từ** trên thanh công cụ và lớp vẽ `MagneticFieldLayer`)
+- **Chi tiết cải tiến Vật lý & Trực quan hóa vừa hoàn thiện:**
+  1. **Mọi thiết bị từ tính đều xoay cực từ `(N/S)` trong không gian vật lý 2D theo đúng góc xoay (`it.angle`):**
+     - Hàm `getMagneticSources` tính toán tọa độ thực tế của Cực Bắc $(x_N, y_N)$ và Cực Nam $(x_S, y_S)$ bằng phép quay lượng giác $(\cos\theta, \sin\theta)$ cho **tất cả 5 thiết bị từ tính**: Nam châm xe lăn (`bar`), Ống dây từ trường (`coil`), Cuộn dây lõi sắt (`eCore`), Nam châm chữ U (`uMag`), và Khung lực từ (`kit`).
+     - Khi bạn xoay nam châm hoặc ống dây đi bất kỳ góc nào ($45^\circ, 90^\circ, 180^\circ...$), từ trường tại mọi điểm trên bàn và kim la bàn xung quanh lập tức xoay theo đúng hướng cực mới!
+  2. **Khắc phục triệt để lỗi chữ `N` / `S` bị lộn ngược khi xoay nam châm 180°:**
+     - Ký hiệu chữ **`N`** và **`S`** trên thanh nam châm được bù góc quay ngược (`rotate(-ang)`), giúp chữ luôn đứng thẳng dễ đọc dù bạn xoay nam châm ở góc nào.
+     - Kim la bàn cũng được bù góc xoay vỏ (`angDeg - it.angle`), đảm bảo dù vỏ la bàn bị xoay thì mũi kim Đỏ vẫn luôn chỉ đúng hướng vectơ cảm ứng từ $\vec{B}$ của mặt bàn.
+  3. **Chế độ Xem Đường Sức Từ & Phổ Từ Trường Thời Gian Thực (`Magnetic Field Visualizer Mode`):**
+     - Tích hợp nút **`🧲 Đường sức từ`** ngay trên thanh công cụ phía trên (và trong tab *Bàn vẽ*).
+     - Khi bật chế độ này, mặt bàn sẽ hiển thị đồng thời:
+       - **Các đường sức từ cong khép kín (`Streamlines`)** có mũi tên chỉ chiều đi ra từ Cực Bắc (`N` - Đỏ) và đi vào Cực Nam (`S` - Xanh), tự động uốn cong hoặc nối liền giữa hai nam châm / cuộn dây đặt gần nhau.
+       - **Lưới kim từ trường vi mô (`Vector Compass / Iron-Filings Grid`)** phủ khắp không gian, đổi hướng và độ đậm nhạt theo cường độ từ trường $|\vec{B}|$ thời gian thực khi bạn kéo hoặc xoay nam châm.
+
+---
+
+### Nhiệm vụ 11: Tự do Kéo dài / Uốn cong Dây dẫn & Đổi vị trí Kết nối khi Chọn Dây
 - **Tệp đã cập nhật:**
   - [src/core/types/lab.ts](file:///d:/Documents/laboratory/src/core/types/lab.ts) (Bổ sung vector độ lệch điểm giữa `cx`, `cy` vào `LabWire`)
   - [src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx](file:///d:/Documents/laboratory/src/modules/electromagnetism/renderer/ElectromagnetismLabView.tsx)

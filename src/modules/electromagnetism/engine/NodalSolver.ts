@@ -479,67 +479,417 @@ export function solveCircuit(
   return { res, warn, wired, nodeVoltages };
 }
 
-export function fieldAt(x: number, y: number, items: LabItem[], sim: SimulationOutput) {
-  let bx = 0;
-  let by = -1;
+export interface MagneticDipoleSource {
+  item: LabItem;
+  cx: number;
+  cy: number;
+  mx: number; // unit vector pointing from South to North pole
+  my: number;
+  strength: number;
+  northX: number;
+  northY: number;
+  southX: number;
+  southY: number;
+  halfSpan: number;
+}
+
+export function getMagneticSources(items: LabItem[], sim: SimulationOutput): MagneticDipoleSource[] {
+  const sources: MagneticDipoleSource[] = [];
+
   items.forEach((it) => {
-    let m = 0;
-    let cx = 0;
-    let cy = 0;
-    if (it.type === 'coil') {
+    const sp = DEVICE_SPECS[it.type];
+    const cx = it.x + sp.w / 2;
+    const cy = it.y + sp.h / 2;
+    const rad = ((it.angle || 0) * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+
+    // Helper to transform local offset (dx, dy) relative to item center (sp.w/2, sp.h/2) into rotated world coordinates
+    const toWorld = (dx: number, dy: number) => ({
+      x: cx + dx * cos - dy * sin,
+      y: cy + dx * sin + dy * cos,
+    });
+
+    if (it.type === 'bar') {
+      // Bar magnet body is at y=20 (offset dy = 20 - 41 = -21 from item center 72,41)
+      const bodyCenter = toWorld(0, -21);
+      const dir = it.flip ? 1 : -1;
+      const mx = dir * cos;
+      const my = dir * sin;
+      const halfSpan = 52;
+      sources.push({
+        item: it,
+        cx: bodyCenter.x,
+        cy: bodyCenter.y,
+        mx,
+        my,
+        strength: 0.65,
+        northX: bodyCenter.x + mx * halfSpan,
+        northY: bodyCenter.y + my * halfSpan,
+        southX: bodyCenter.x - mx * halfSpan,
+        southY: bodyCenter.y - my * halfSpan,
+        halfSpan,
+      });
+    } else if (it.type === 'coil') {
       const r = sim.res[it.id];
-      if (!r || !r.I) return;
-      m = r.I * (it.core ? 3 : 1) * ((it.turns || 8) / 8);
-      cx = it.x + 105;
-      cy = it.y + 42;
-    } else if (it.type === 'bar') {
-      m = it.flip ? 0.35 : -0.35;
-      cx = it.x + 70;
-      cy = it.y + 20;
-    } else {
-      return;
+      if (!r || !r.I || Math.abs(r.I) < 0.01) return;
+      const bodyCenter = toWorld(0, -4);
+      const dir = r.I > 0 ? 1 : -1;
+      const mx = dir * cos;
+      const my = dir * sin;
+      const strength = Math.abs(r.I) * (it.core ? 2.6 : 1.1) * ((it.turns || 8) / 8);
+      const halfSpan = 72;
+      sources.push({
+        item: it,
+        cx: bodyCenter.x,
+        cy: bodyCenter.y,
+        mx,
+        my,
+        strength,
+        northX: bodyCenter.x + mx * halfSpan,
+        northY: bodyCenter.y + my * halfSpan,
+        southX: bodyCenter.x - mx * halfSpan,
+        southY: bodyCenter.y - my * halfSpan,
+        halfSpan,
+      });
+    } else if (it.type === 'eCore') {
+      const r = sim.res[it.id];
+      if (!r || !r.I || Math.abs(r.I) < 0.01) return;
+      const localY = r.I > 0 ? 1 : -1;
+      const mx = -localY * sin;
+      const my = localY * cos;
+      const strength = Math.abs(r.I) * 2.2 * ((it.turns || 8) / 8);
+      const halfSpan = 62;
+      sources.push({
+        item: it,
+        cx,
+        cy,
+        mx,
+        my,
+        strength,
+        northX: cx + mx * halfSpan,
+        northY: cy + my * halfSpan,
+        southX: cx - mx * halfSpan,
+        southY: cy - my * halfSpan,
+        halfSpan,
+      });
+    } else if (it.type === 'uMag') {
+      const localY = it.flip ? 1 : -1;
+      const mx = -localY * sin;
+      const my = localY * cos;
+      const halfSpan = 66;
+      const tipCenter = toWorld(45, 0);
+      sources.push({
+        item: it,
+        cx: tipCenter.x,
+        cy: tipCenter.y,
+        mx,
+        my,
+        strength: 0.75,
+        northX: tipCenter.x + mx * halfSpan,
+        northY: tipCenter.y + my * halfSpan,
+        southX: tipCenter.x - mx * halfSpan,
+        southY: tipCenter.y - my * halfSpan,
+        halfSpan,
+      });
+    } else if (it.type === 'kit') {
+      const bodyCenter = toWorld(0, -17);
+      const dir = it.flip ? -1 : 1;
+      const mx = dir * cos;
+      const my = dir * sin;
+      const halfSpan = 74;
+      sources.push({
+        item: it,
+        cx: bodyCenter.x,
+        cy: bodyCenter.y,
+        mx,
+        my,
+        strength: 0.65,
+        northX: bodyCenter.x - mx * halfSpan,
+        northY: bodyCenter.y - my * halfSpan,
+        southX: bodyCenter.x + mx * halfSpan,
+        southY: bodyCenter.y + my * halfSpan,
+        halfSpan,
+      });
     }
-    const dx = x - cx;
-    const dy = y - cy;
-    const r2 = dx * dx + dy * dy + 45 * 45;
-    const rr = Math.sqrt(r2);
-    const ux = dx / rr;
-    const uy = dy / rr;
-    const s = Math.sign(m) || 1;
-    const a = Math.abs(m);
-    const k = (3.5 * a) / Math.pow(r2 / 1e4, 1.5);
-    bx += k * (3 * (s * ux) * ux - s);
-    by += k * (3 * (s * ux) * uy);
   });
+
+  return sources;
+}
+
+export function fieldAt(
+  x: number,
+  y: number,
+  items: LabItem[],
+  sim: SimulationOutput,
+  includeEarthField = false
+) {
+  const sources = getMagneticSources(items, sim);
+  // Only apply subtle Earth North field when there are NO active magnetic sources on the bench (or when explicitly requested)
+  let bx = 0;
+  let by = sources.length === 0 || includeEarthField ? -0.008 : 0;
+
+  sources.forEach((src) => {
+    const dxN = x - src.northX;
+    const dyN = y - src.northY;
+    const r2N = dxN * dxN + dyN * dyN + 14 * 14;
+    const r3N = Math.pow(r2N, 1.5);
+
+    const dxS = x - src.southX;
+    const dyS = y - src.southY;
+    const r2S = dxS * dxS + dyS * dyS + 14 * 14;
+    const r3S = Math.pow(r2S, 1.5);
+
+    const k = 32000 * src.strength;
+    bx += k * (dxN / r3N - dxS / r3S);
+    by += k * (dyN / r3N - dyS / r3S);
+  });
+
   return { x: bx, y: by };
 }
 
+export function traceMagneticFieldLines(
+  items: LabItem[],
+  sim: SimulationOutput
+): { d: string; arrowX: number; arrowY: number; arrowDeg: number; isInternal?: boolean }[] {
+  const sources = getMagneticSources(items, sim);
+  if (sources.length === 0) return [];
+
+  const lines: { d: string; arrowX: number; arrowY: number; arrowDeg: number; isInternal?: boolean }[] = [];
+  // Symmetric seed angles around the North pole axis so field lines form closed symmetric loops on both sides!
+  const relativeAnglesDeg = [-135, -108, -80, -52, -26, 26, 52, 80, 108, 135];
+  const stepLen = 8;
+  const maxSteps = 260;
+
+  sources.forEach((src) => {
+    const poleAngle = Math.atan2(src.my, src.mx);
+
+    // 1. Internal closed-loop return lines inside the magnet/coil (South -> North)
+    const perpX = -src.my;
+    const perpY = src.mx;
+    [-7, 0, 7].forEach((offset) => {
+      const sx = src.southX + perpX * offset;
+      const sy = src.southY + perpY * offset;
+      const nx = src.northX + perpX * offset;
+      const ny = src.northY + perpY * offset;
+      lines.push({
+        d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${nx.toFixed(1)} ${ny.toFixed(1)}`,
+        arrowX: (sx + nx) / 2,
+        arrowY: (sy + ny) / 2,
+        arrowDeg: (poleAngle * 180) / Math.PI,
+        isInternal: true,
+      });
+    });
+
+    // 2. External closed field loops integrated via 2nd-order Midpoint RK2 from North pole to South pole
+    relativeAnglesDeg.forEach((relDeg) => {
+      const seedAngle = poleAngle + (relDeg * Math.PI) / 180;
+      let px = src.northX + Math.cos(seedAngle) * 14;
+      let py = src.northY + Math.sin(seedAngle) * 14;
+      const pts: [number, number][] = [
+        [src.northX, src.northY],
+        [px, py],
+      ];
+
+      let reachedSouth: MagneticDipoleSource | null = null;
+
+      for (let step = 0; step < maxSteps; step++) {
+        const b1 = fieldAt(px, py, items, sim, false);
+        const m1 = Math.hypot(b1.x, b1.y);
+        if (m1 < 1e-5) break;
+        const u1x = b1.x / m1;
+        const u1y = b1.y / m1;
+
+        // RK2 midpoint evaluation for smooth, accurate curvature
+        const midX = px + u1x * (stepLen * 0.5);
+        const midY = py + u1y * (stepLen * 0.5);
+        const b2 = fieldAt(midX, midY, items, sim, false);
+        const m2 = Math.hypot(b2.x, b2.y);
+        if (m2 < 1e-5) break;
+        const ux = b2.x / m2;
+        const uy = b2.y / m2;
+
+        px += ux * stepLen;
+        py += uy * stepLen;
+        pts.push([px, py]);
+
+        const hit = sources.find(
+          (other) => Math.hypot(px - other.southX, py - other.southY) < 18
+        );
+        if (hit) {
+          reachedSouth = hit;
+          pts.push([hit.southX, hit.southY]);
+          break;
+        }
+      }
+
+      if (pts.length >= 6) {
+        const midIdx = Math.floor(pts.length / 2);
+        const pPrev = pts[Math.max(0, midIdx - 1)];
+        const pNext = pts[Math.min(pts.length - 1, midIdx + 1)];
+        const arrowDeg = (Math.atan2(pNext[1] - pPrev[1], pNext[0] - pPrev[0]) * 180) / Math.PI;
+        const d =
+          `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} ` +
+          pts
+            .slice(1)
+            .map((p) => `L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
+            .join(' ');
+        lines.push({
+          d,
+          arrowX: pts[midIdx][0],
+          arrowY: pts[midIdx][1],
+          arrowDeg,
+          isInternal: false,
+        });
+      }
+    });
+  });
+
+  return lines;
+}
+
 export function barInteraction(bar: LabItem, items: LabItem[], sim: SimulationOutput) {
-  const coil = items.find((it) => it.type === 'coil');
-  const r = coil && sim.res[coil.id];
-  if (!coil || !r || !r.I || Math.abs(r.I) < 0.05) return null;
-  const side = bar.x + 70 >= coil.x + 105 ? 1 : -1;
-  const coilPole = (r.I > 0) === (side > 0) ? 'N' : 'S';
-  const facingPole = side > 0 ? (bar.flip ? 'S' : 'N') : bar.flip ? 'N' : 'S';
-  const gap = side > 0 ? bar.x - (coil.x + 210) : coil.x - (bar.x + 140);
-  if (gap > 220) return null;
-  const attract = coilPole !== facingPole;
+  const sources = getMagneticSources(items, sim);
+  const barSrc = sources.find((s) => s.item.id === bar.id);
+  const otherSources = sources.filter((s) => s.item.id !== bar.id);
+  if (!barSrc || otherSources.length === 0) return null;
+
+  // Pairwise monopole Coulomb-like magnetic force vector F = (fx, fy) on bar magnet from all other active magnetic sources
+  let totalFx = 0;
+  let totalFy = 0;
+  let minPoleGap = Infinity;
+  let nearestOther: MagneticDipoleSource | null = null;
+  let nearestBarPole: 'N' | 'S' = 'N';
+  let nearestOtherPole: 'N' | 'S' = 'S';
+
+  const barPoles: { p: 'N' | 'S'; x: number; y: number; q: number }[] = [
+    { p: 'N', x: barSrc.northX, y: barSrc.northY, q: 1 },
+    { p: 'S', x: barSrc.southX, y: barSrc.southY, q: -1 },
+  ];
+
+  otherSources.forEach((other) => {
+    const otherPoles: { p: 'N' | 'S'; x: number; y: number; q: number }[] = [
+      { p: 'N', x: other.northX, y: other.northY, q: 1 },
+      { p: 'S', x: other.southX, y: other.southY, q: -1 },
+    ];
+
+    barPoles.forEach((bp) => {
+      otherPoles.forEach((op) => {
+        const dx = bp.x - op.x;
+        const dy = bp.y - op.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minPoleGap) {
+          minPoleGap = dist;
+          nearestOther = other;
+          nearestBarPole = bp.p;
+          nearestOtherPole = op.p;
+        }
+        // Softened inverse-square force: like poles (bp.q * op.q > 0) repel along (dx, dy), opposite poles attract!
+        const r2 = dist * dist + 24 * 24;
+        const r = Math.sqrt(r2);
+        const fMag = (18000 * barSrc.strength * other.strength * (bp.q * op.q)) / r2;
+        totalFx += fMag * (dx / r);
+        totalFy += fMag * (dy / r);
+      });
+    });
+  });
+
+  if (!nearestOther || minPoleGap > 280) return null;
+  const target: MagneticDipoleSource = nearestOther;
+
+  // Vector from bar center to target center
+  const toTargetX = target.cx - barSrc.cx;
+  const toTargetY = target.cy - barSrc.cy;
+  const centerDist = Math.hypot(toTargetX, toTargetY) || 1;
+
+  // Project net magnetic force onto the vector pointing towards target:
+  // If radialForce > 0, the net 2D magnetic force is pulling the bar magnet TOWARDS the target (ATTRACT).
+  // If radialForce < 0, the net 2D magnetic force is pushing the bar magnet AWAY from the target (REPEL).
+  const radialForce = (totalFx * toTargetX + totalFy * toTargetY) / centerDist;
+  const attract = radialForce > 0;
+
+  // Project net magnetic force onto the bar magnet's wheel rolling axis (cos(angle), sin(angle))
+  const rad = ((bar.angle || 0) * Math.PI) / 180;
+  const wheelAxisX = Math.cos(rad);
+  const wheelAxisY = Math.sin(rad);
+  const fAlongWheels = totalFx * wheelAxisX + totalFy * wheelAxisY;
+  const fMagTotal = Math.hypot(totalFx, totalFy) || 1;
+
+  // Normalized unit force vector for realistic 2D movement
+  const dir = Math.sign(fAlongWheels) || 1;
+
   return {
     attract,
-    gap,
-    dir: side > 0 ? (attract ? -1 : 1) : attract ? 1 : -1,
-    coilPole,
-    facingPole,
+    gap: minPoleGap,
+    dir,
+    fx: totalFx / fMagTotal,
+    fy: totalFy / fMagTotal,
+    wheelSpeed: Math.max(-1.6, Math.min(1.6, fAlongWheels * 0.45)),
+    coilPole: nearestOtherPole,
+    facingPole: nearestBarPole,
   };
 }
 
 export function coreInteraction(core: LabItem, items: LabItem[], sim: SimulationOutput) {
-  const magnet = items.find((it) => it.type === 'uMag');
-  const r = sim.res[core.id];
-  if (!magnet || !r || !r.I || Math.abs(r.I) < 0.05) return null;
-  const magnetTop = magnet.flip ? 'S' : 'N';
-  const coreTop = r.I > 0 ? 'S' : 'N';
-  return { attract: magnetTop !== coreTop, magnetTop, coreTop };
+  const sources = getMagneticSources(items, sim);
+  const coreSrc = sources.find((s) => s.item.id === core.id);
+  const otherSources = sources.filter((s) => s.item.id !== core.id);
+  if (!coreSrc || otherSources.length === 0) return null;
+
+  let totalFx = 0;
+  let totalFy = 0;
+  let minGap = Infinity;
+  let nearestOther: MagneticDipoleSource | null = null;
+  let nearestCorePole: 'N' | 'S' = 'N';
+  let nearestOtherPole: 'N' | 'S' = 'S';
+
+  const corePoles: { p: 'N' | 'S'; x: number; y: number; q: number }[] = [
+    { p: 'N', x: coreSrc.northX, y: coreSrc.northY, q: 1 },
+    { p: 'S', x: coreSrc.southX, y: coreSrc.southY, q: -1 },
+  ];
+
+  otherSources.forEach((other) => {
+    const otherPoles: { p: 'N' | 'S'; x: number; y: number; q: number }[] = [
+      { p: 'N', x: other.northX, y: other.northY, q: 1 },
+      { p: 'S', x: other.southX, y: other.southY, q: -1 },
+    ];
+    corePoles.forEach((cp) => {
+      otherPoles.forEach((op) => {
+        const dx = cp.x - op.x;
+        const dy = cp.y - op.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minGap) {
+          minGap = dist;
+          nearestOther = other;
+          nearestCorePole = cp.p;
+          nearestOtherPole = op.p;
+        }
+        const r2 = dist * dist + 24 * 24;
+        const r = Math.sqrt(r2);
+        const fMag = (18000 * coreSrc.strength * other.strength * (cp.q * op.q)) / r2;
+        totalFx += fMag * (dx / r);
+        totalFy += fMag * (dy / r);
+      });
+    });
+  });
+
+  if (!nearestOther || minGap > 260) return null;
+  const target: MagneticDipoleSource = nearestOther;
+  const toTargetX = target.cx - coreSrc.cx;
+  const toTargetY = target.cy - coreSrc.cy;
+  const centerDist = Math.hypot(toTargetX, toTargetY) || 1;
+  const radialForce = (totalFx * toTargetX + totalFy * toTargetY) / centerDist;
+  const attract = radialForce > 0;
+  const fMag = Math.hypot(totalFx, totalFy) || 1;
+
+  return {
+    attract,
+    gap: minGap,
+    fx: totalFx / fMag,
+    fy: totalFy / fMag,
+    magnetTop: nearestOtherPole,
+    coreTop: nearestCorePole,
+  };
 }
 
 export function railMotorState(motor: LabItem, sim: SimulationOutput) {

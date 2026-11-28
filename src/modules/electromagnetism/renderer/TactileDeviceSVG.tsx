@@ -735,7 +735,8 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
     }
 
     case 'compass': {
-      const angDeg = ((it.ang ?? -Math.PI / 2) * 180) / Math.PI;
+      // Subtract item body rotation so the needle points to the true world magnetic field angle!
+      const angDeg = ((it.ang ?? -Math.PI / 2) * 180) / Math.PI - (it.angle || 0);
       return (
         <g>
           <circle
@@ -883,6 +884,9 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
       const interaction = barInteraction(it, allItems, sim);
       const left = it.flip ? 'S' : 'N';
       const right = it.flip ? 'N' : 'S';
+      const ang = it.angle || 0;
+      const counterRot = ((ang % 360) + 360) % 360;
+      const isUpsideDown = counterRot > 90 && counterRot < 270;
       return (
         <g filter="url(#dev-shadow)">
           <rect
@@ -912,10 +916,26 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
             strokeOpacity="0.4"
             strokeWidth="1.5"
           />
-          <text x="37" y="26" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="800">
+          <text
+            x="37"
+            y="26"
+            textAnchor="middle"
+            fill="#ffffff"
+            fontSize="18"
+            fontWeight="800"
+            transform={`rotate(${-ang} 37 20)`}
+          >
             {left}
           </text>
-          <text x="107" y="26" textAnchor="middle" fill="#ffffff" fontSize="18" fontWeight="800">
+          <text
+            x="107"
+            y="26"
+            textAnchor="middle"
+            fill="#ffffff"
+            fontSize="18"
+            fontWeight="800"
+            transform={`rotate(${-ang} 107 20)`}
+          >
             {right}
           </text>
           {/* Metallic Roller Wheels */}
@@ -927,13 +947,31 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
             x="72"
             y="74"
             textAnchor="middle"
-            fill={interaction ? '#facc15' : '#cbd5e1'}
+            fill={
+              interaction
+                ? interaction.attract
+                  ? '#10b981'
+                  : '#ef4444'
+                : '#94a3b8'
+            }
             fontSize="11"
-            fontWeight="700"
+            fontWeight="800"
+            transform={`rotate(${-ang} 72 70)`}
           >
-            {interaction ? (interaction.attract ? '⟵ LỰC HÚT' : 'LỰC ĐẨY ⟶') : 'Kéo lại gần ống dây'}
+            {interaction
+              ? interaction.attract
+                ? `HÚT (${interaction.facingPole} ↔ ${interaction.coilPole})`
+                : `ĐẨY (${interaction.facingPole} ↔ ${interaction.coilPole})`
+              : 'Kéo lại gần từ trường'}
           </text>
-          <text x="4" y="-6" fill="#f8fafc" fontSize="11.5" fontWeight="600">
+          <text
+            x="4"
+            y="-6"
+            fill="#f8fafc"
+            fontSize="11.5"
+            fontWeight="600"
+            transform={isUpsideDown ? 'rotate(180 72 -10)' : undefined}
+          >
             {label}
           </text>
         </g>
@@ -945,22 +983,39 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
       const bottom = it.flip ? 'N' : 'S';
       const ct = it.flip ? 'url(#mag-south)' : 'url(#mag-north)';
       const cb = it.flip ? 'url(#mag-north)' : 'url(#mag-south)';
+      const ang = it.angle || 0;
       return (
         <g filter="url(#dev-shadow)">
           <rect x="10" y="20" width="50" height="180" rx="8" fill="#334155" stroke="#0f172a" strokeWidth="2" />
           <rect x="58" y="20" width="142" height="48" rx="4" fill={ct} stroke="#0f172a" strokeWidth="2" />
           <rect x="58" y="152" width="142" height="48" rx="4" fill={cb} stroke="#0f172a" strokeWidth="2" />
-          <text x="178" y="52" textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">
+          <text
+            x="178"
+            y="52"
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="20"
+            fontWeight="800"
+            transform={`rotate(${-ang} 178 44)`}
+          >
             {top}
           </text>
-          <text x="178" y="184" textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">
+          <text
+            x="178"
+            y="184"
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="20"
+            fontWeight="800"
+            transform={`rotate(${-ang} 178 176)`}
+          >
             {bottom}
           </text>
           <text x="34" y="115" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontWeight="700">
             GIÁ ĐỠ
           </text>
           <text x="4" y="-4" fill="#f8fafc" fontSize="11.5" fontWeight="600">
-            {label} · cực trên {top}
+            {label} · cực {top}–{bottom}
           </text>
         </g>
       );
@@ -972,6 +1027,7 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
       const other = pole === 'S' ? 'N' : pole === 'N' ? 'S' : '—';
       const interaction = coreInteraction(it, allItems, sim);
       const color = (p: string) => (p === 'S' ? '#2563eb' : p === 'N' ? '#dc2626' : '#475569');
+      const ang = it.angle || 0;
       const loops: React.ReactNode[] = [];
       for (let y = 43; y <= 101; y += 12) {
         loops.push(
@@ -1000,16 +1056,40 @@ export const TactileDeviceRenderer: React.FC<DeviceRenderProps> = ({
           />
           {loops}
           <rect x="48" y="4" width="34" height="20" rx="9" fill={color(pole)} />
-          <text x="65" y="18" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">
+          <text
+            x="65"
+            y="18"
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="12"
+            fontWeight="700"
+            transform={`rotate(${-ang} 65 14)`}
+          >
             {pole}
           </text>
           <rect x="48" y="128" width="34" height="20" rx="9" fill={color(other)} />
-          <text x="65" y="142" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="700">
+          <text
+            x="65"
+            y="142"
+            textAnchor="middle"
+            fill="#fff"
+            fontSize="12"
+            fontWeight="700"
+            transform={`rotate(${-ang} 65 138)`}
+          >
             {other}
           </text>
           {interaction && (
-            <text x="65" y="83" textAnchor="middle" fill="#facc15" fontSize="10" fontWeight="800">
-              {interaction.attract ? 'HÚT ↑' : 'ĐẨY ↓'}
+            <text
+              x="65"
+              y="83"
+              textAnchor="middle"
+              fill={interaction.attract ? '#4ade80' : '#f87171'}
+              fontSize="10"
+              fontWeight="800"
+              transform={`rotate(${-ang} 65 80)`}
+            >
+              {interaction.attract ? 'HÚT' : 'ĐẨY'}
             </text>
           )}
           <text x="4" y="-4" fill="#f8fafc" fontSize="11" fontWeight="600">
