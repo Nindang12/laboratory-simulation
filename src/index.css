@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-halo-text text {
+  paint-order: stroke fill;
+}
+
+.canvas-light-paper text[y="-6"],
+.canvas-light-paper text[y="-4"] {
+  fill: #0f172a !important;
+  stroke: #ffffff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+@keyframes electronFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.electron-stream {
+  animation: electronFlow var(--flow-speed, 1s) linear infinite;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(1.18);
+  }
+}
+
+.hint-pulse {
+  animation: pulseRing 1.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}

@@ -1,0 +1,1054 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Phòng thí nghiệm Điện Từ</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: bàn thí nghiệm bên trái, bảng hướng dẫn bên phải; dưới bàn là thanh dụng cụ */
+:root{
+ --bg:#e8eee9;--panel:#fafcfa;--ink:#15211a;--muted:#59695e;--line:#cdd8cf;
+ --accent:#0b7a5c;--accent-ink:#fff;--soft:#e2efe7;
+ --bench:#7f9287;--bench-dot:#92a398;--plastic:#47c92e;--plastic-d:#2a8f1a;
+ --red:#d32f2f;--blk:#20241f;--dial:#fbfbf3;--dialink:#1c1c1c;--lcd:#b9cba6;
+ --ok:#15803d;--bad:#c62828;--warn:#b45309;--okbg:#dcf3e3;--badbg:#fbe0e0;--warnbg:#fdeccf;
+ --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0f1511;--panel:#17201a;--ink:#e6efe8;--muted:#9bab9f;--line:#2a3830;
+ --accent:#34d399;--accent-ink:#052a1d;--soft:#1f2e25;
+ --bench:#2b3730;--bench-dot:#37453d;--plastic:#3db527;--plastic-d:#237514;
+ --dial:#e9ecdc;--okbg:#17321f;--badbg:#3a1b1b;--warnbg:#38290f;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0f1511;--panel:#17201a;--ink:#e6efe8;--muted:#9bab9f;--line:#2a3830;
+ --accent:#34d399;--accent-ink:#052a1d;--soft:#1f2e25;
+ --bench:#2b3730;--bench-dot:#37453d;--plastic:#3db527;--plastic-d:#237514;
+ --dial:#e9ecdc;--okbg:#17321f;--badbg:#3a1b1b;--warnbg:#38290f;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;
+ padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:12px}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:8px 16px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto;color:var(--muted);font-size:13px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:16px;align-items:start}
+@media (max-width:1020px){.app{grid-template-columns:minmax(0,1fr)}.stage{order:2}aside{order:1}}
+.stage{min-width:0}
+#status{min-height:38px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{padding:5px 11px;border-radius:8px;font-size:13px;font-weight:500;background:var(--soft)}
+.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}.chip.ok{background:var(--okbg);color:var(--ok)}
+.benchwrap{overflow:hidden;border-radius:14px;border:1px solid var(--line)}
+#svg{display:block;width:100%;min-width:760px;height:auto;aspect-ratio:1100/520;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bench)}
+@media (max-width:700px){#svg{min-width:0}}
+#svg.pan-mode{cursor:grab}#svg.pan-mode.panning{cursor:grabbing}
+.toolbar{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.toolbar .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bench-details{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:12px;margin-top:12px}
+.bench-details>.card,.bench-details>.briefing{min-width:0;margin:0}
+@media (max-width:700px){.bench-details{grid-template-columns:minmax(0,1fr)}}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad)}
+.btn[disabled]{opacity:.45;cursor:default}
+aside{min-width:0;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+select{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel)}
+.goal{margin:10px 0;color:var(--muted)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+ol.steps li{padding:7px 10px;border-radius:9px;border:1px solid transparent;color:var(--muted)}
+ol.steps li b{color:var(--ink);font-weight:600}
+ol.steps li.on{background:var(--soft);border-color:var(--accent);color:var(--ink)}
+ol.steps li .d{margin-top:4px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wq{margin:8px 0 0;padding:0;list-style:none;font-size:13px;display:flex;flex-direction:column;gap:3px}
+.wq li{color:var(--muted)}.wq li.done{color:var(--ok)}.wq li.next{color:var(--ink);font-weight:600}
+.tw{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left}th{background:var(--soft);font-weight:600}
+.msg{margin-top:8px;padding:7px 10px;border-radius:8px;font-size:13px}.msg.ok{background:var(--okbg);color:var(--ok)}.msg.err{background:var(--badbg);color:var(--bad)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px}
+.verdict.ok{background:var(--okbg)}.verdict.no{background:var(--warnbg)}
+details{margin-top:10px;font-size:13px}summary{cursor:pointer;font-weight:600}
+.insp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.hint{color:var(--muted);font-size:13px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=number]{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.param-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.param-field{min-width:0}.param-field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.param-result{margin-top:9px;padding:9px 10px;border-radius:9px;background:var(--soft);font-size:13px}
+.report-note{margin-top:10px;padding:9px 10px;border-radius:9px;background:var(--warnbg);color:var(--warn);font-size:12px}
+.briefing{margin:12px 0;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.briefing h2{margin:0 0 7px;font-size:14px}
+.briefing h3{margin:10px 0 4px;font-size:12px}
+.briefing-source{padding:8px 9px;border-left:3px solid var(--accent);border-radius:0 7px 7px 0;background:var(--soft)}
+.briefing-source p{margin:0;font-size:13px}
+.briefing-meta{margin:2px 0 0;color:var(--muted);font-size:11px}
+.briefing ul{margin:0;padding-left:18px;font-size:12px}
+.briefing li+li{margin-top:3px}
+.schematic{grid-column:1/-1;margin:0}
+.schematic h2{margin-bottom:3px}
+.schematic p{margin:0 0 8px;color:var(--muted);font-size:12px}
+.schematic #schematicCanvas{overflow-x:auto}
+.schematic svg{display:block;width:100%;min-width:0;height:auto;min-height:110px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.schematic .diagram-wire{fill:none;stroke-width:2.5;stroke-linecap:round}
+.schematic .diagram-planned{stroke:#b45309;stroke-dasharray:6 5}
+.schematic .diagram-symbol{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.schematic .diagram-line{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.schematic .diagram-label{fill:var(--ink);font-family:var(--font);font-size:14px;font-weight:600}
+.schematic .diagram-small{fill:var(--muted);font-family:var(--font);font-size:11px}
+.schematic .diagram-meter{fill:var(--ink);font-family:var(--font);font-size:18px;font-weight:700}
+.schematic .diagram-node{stroke:var(--panel);stroke-width:1.5}
+.schematic .diagram-open{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+@media(max-width:700px){.schematic svg{min-width:760px}}
+.device-menu{position:fixed;z-index:30;width:min(290px,calc(100vw - 24px));max-height:min(80vh,520px);overflow:auto;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 35px #0004}
+.device-menu[hidden]{display:none}
+.device-menu h2{margin:0 0 8px;font-size:14px}
+.device-menu .insp-row{margin-top:8px}
+.device-menu label.lbl{margin:0 0 4px}
+.device-menu input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.device-menu .menu-close{float:right;padding:2px 8px}
+/* SVG */
+.pl{fill:var(--plastic);stroke:var(--plastic-d);stroke-width:1.5}
+.dial{fill:var(--dial);stroke:#0003}.dt{fill:var(--dialink);font-family:var(--font)}
+.t{font-family:var(--font);fill:var(--dialink)}.tl{font-family:var(--font);fill:#fff;font-weight:600}
+.term{cursor:crosshair}.term .ring{fill:none;stroke:#fff;stroke-width:2;opacity:0}.term:hover .ring{opacity:.9}
+.hl{fill:none;stroke:#ffd400;stroke-width:3;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.item{cursor:grab}.item:active{cursor:grabbing}
+.wire{fill:none;stroke-linecap:round;stroke-width:5}.whit{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+.sel{fill:none;stroke:#ffd400;stroke-width:2;stroke-dasharray:6 4}
+.slider{cursor:ew-resize}
+@media (prefers-reduced-motion:reduce){.hl{animation:none}}
+</style>
+<header>
+ <h1>Phòng thí nghiệm Điện Từ</h1>
+ <div class="seg" role="group" aria-label="Chế độ"><button id="mExp" aria-pressed="true">Làm theo bài</button><button id="mFree" aria-pressed="false">Xây dựng tự do</button></div>
+ <div class="opts">
+  <label><input type="checkbox" id="oHints" checked> Hiện cực N/S và chiều lực</label>
+  <label><input type="checkbox" id="oDigital" checked> Số điện tử trên đồng hồ</label>
+  <label><input type="checkbox" id="oReal"> Hiện giá trị thật của dụng cụ</label>
+ </div>
+</header>
+<div class="app">
+ <div class="stage">
+  <div id="status" aria-live="polite"></div>
+  <div class="benchwrap">
+   <svg id="svg" viewBox="0 200 1100 520" role="img" aria-label="Bàn thí nghiệm">
+    <defs>
+     <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="var(--bench-dot)"/><circle cx="16" cy="16" r="1.6" fill="var(--bench-dot)"/></pattern>
+     <marker id="arw" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7Z" fill="#fff"/></marker><marker id="ay" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="#ffd400"/></marker><marker id="ar" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="#ffd400"/></marker>
+     <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".5" stop-color="#c9cdd0"/><stop offset="1" stop-color="#9ea3a6"/></linearGradient>
+    </defs>
+    <rect width="2200" height="1200" fill="url(#dots)"/>
+    <g id="gWires"></g><g id="gItems"></g><g id="gTerms"></g><g id="gHints"></g>
+   </svg>
+  </div>
+  <div id="underBench" class="bench-details"></div>
+  <div class="toolbar" id="palette"></div>
+  <p class="hint" style="margin:8px 0 0">Nối dây: bấm hai đầu cực hoặc kéo nối. Chọn “Di chuyển” rồi kéo nền để lia bàn; kéo dụng cụ để sắp xếp. Nhấp chuột phải dụng cụ để chỉnh nhanh.</p>
+ </div>
+ <aside>
+  <div class="card" id="main"></div>
+  <div class="card" id="insp"></div>
+ </aside>
+  <section class="card schematic" aria-label="Sơ đồ mạch điện">
+   <h2>Sơ đồ mạch điện</h2>
+   <p id="schematicNote">Sơ đồ cập nhật theo các dụng cụ và dây nối trên bàn.</p>
+   <div id="schematicCanvas"></div>
+  </section>
+</div>
+<div id="deviceMenu" class="device-menu" role="dialog" aria-label="Tuỳ chỉnh dụng cụ" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const svg=$('#svg'),gI=$('#gItems'),gW=$('#gWires'),gT=$('#gTerms'),gH=$('#gHints');
+const WORLD={w:2200,h:1200},VIEW={w:1100,h:520};
+let viewport={x:0,y:200},activeTool='select';
+let items=[],wires=[],uid=1,sel=null,pending=null,hintTerms=[],dirty=true,drag=null,tmpLine=null;
+const opts={hints:true,digital:true,real:false};
+let sim={res:{},warn:[],wired:new Set()};
+const f=(x,d=2)=>{if(x==null||isNaN(x))return '—';let s=Number(x).toFixed(d);if(/^-0(\.0+)?$/.test(s))s=s.slice(1);return s.replace('.',',')};
+const byId=id=>items.find(i=>i.id===id);
+const byTag=t=>items.find(i=>i.tag===t);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labelOf=it=>it.label!==undefined?it.label:(it.tag||NAMES[it.type]);
+function setViewport(x,y){
+ viewport.x=Math.max(0,Math.min(WORLD.w-VIEW.w,x));
+ viewport.y=Math.max(0,Math.min(WORLD.h-VIEW.h,y));
+ svg.setAttribute('viewBox',`${viewport.x} ${viewport.y} ${VIEW.w} ${VIEW.h}`);
+}
+function resetViewport(){setViewport(0,200)}
+const TC={red:'#d32f2f',black:'#222'};
+let R0=0.25; // ohm / cm của dây điện trở
+const CUSTOM_PARAMS={voltage:9,r1:8,r2:12,wireR:0.25,wireLength:100,forceLength:0.2,turns:8,field:0.5};
+function totalVoltage(){return CUSTOM_PARAMS.voltage*Math.max(1,items.filter(it=>it.type==='pin').length)}
+const T={};
+const terms2=(a,b)=>it=>[a,b];
+T.pin={name:'Pin nguồn điều chỉnh',pre:'Pin ',w:150,h:50,init:{flip:false},
+ terms:it=>[{k:'l',x:8,y:25,col:it.flip?'red':'black',lab:it.flip?'+':'−'},{k:'r',x:142,y:25,col:it.flip?'black':'red',lab:it.flip?'−':'+'}],
+ draw:(it)=>`<rect class="pl" x="0" y="0" width="150" height="50" rx="8"/><rect x="20" y="9" width="110" height="32" rx="7" fill="url(#silver)" stroke="#777"/>
+ <rect x="48" y="9" width="54" height="32" fill="#c62828"/><text x="75" y="30" text-anchor="middle" class="tl" font-size="13">${f(CUSTOM_PARAMS.voltage,1)} V</text>
+ <text x="${it.flip?30:120}" y="29" text-anchor="middle" font-size="15" font-weight="700" fill="#222" style="font-family:var(--font)">+</text><text x="${it.flip?120:30}" y="29" text-anchor="middle" font-size="15" font-weight="700" fill="#222" style="font-family:var(--font)">−</text>
+ <text x="2" y="-4" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))}</text>`};
+const bulbBody=(it,r,isRes)=>{
+ const tag=`<text x="4" y="-5" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))}${opts.real?' · '+it.R+' Ω':''}</text>`;
+ if(isRes)return `<rect class="pl" x="0" y="0" width="110" height="60" rx="8"/><rect x="28" y="20" width="54" height="24" rx="3" fill="#e7d3a8" stroke="#8a6d2f"/><rect x="38" y="20" width="5" height="24" fill="#b3361d"/><rect x="50" y="20" width="5" height="24" fill="#222"/><rect x="62" y="20" width="5" height="24" fill="#b3361d"/><line x1="10" y1="32" x2="28" y2="32" stroke="#777" stroke-width="3"/><line x1="82" y1="32" x2="100" y2="32" stroke="#777" stroke-width="3"/>${tag}`;
+ const br=r?Math.min(1,r.P/0.55):0;
+ return `<rect class="pl" x="0" y="0" width="110" height="60" rx="8"/><rect x="38" y="42" width="34" height="10" rx="2" fill="#b0a58a" stroke="#6b6248"/>
+ <circle cx="55" cy="30" r="${14+14*br}" fill="#ffd54a" opacity="${(br*.4).toFixed(2)}"/><circle cx="55" cy="28" r="14" fill="#fffbe8" stroke="#778" opacity=".95"/><circle cx="55" cy="28" r="13" fill="#ffd23a" opacity="${(br*.95).toFixed(2)}"/>
+ <path d="M48,40 L50,28 L53,34 L57,26 L60,34 L62,28 L64,40" fill="none" stroke="${br>.1?'#fff6c0':'#555'}" stroke-width="1.4"/>${tag}`};
+T.bulb={name:'Bóng đèn',pre:'Đ',w:110,h:60,init:{R:10},terms:it=>[{k:'a',x:10,y:32,col:'black'},{k:'b',x:100,y:32,col:'red'}],draw:(it,r)=>bulbBody(it,r,false)};
+T.res={name:'Điện trở',pre:'R',w:110,h:60,init:{R:10},terms:T.bulb.terms,draw:(it,r)=>bulbBody(it,r,true)};
+T.sw={name:'Công tắc K',pre:'K',w:100,h:50,init:{closed:false},terms:it=>[{k:'a',x:12,y:36,col:'black'},{k:'b',x:88,y:36,col:'black'}],
+ draw:it=>`<rect class="pl" x="0" y="16" width="100" height="34" rx="8"/><text x="2" y="12" class="t" style="fill:#fff" font-size="10">${escapeHTML(labelOf(it))}</text><line x1="12" y1="36" x2="${it.closed?88:72}" y2="${it.closed?36:8}" stroke="#222" stroke-width="5" stroke-linecap="round"/><circle cx="${it.closed?80:67}" cy="${it.closed?36:13}" r="6" fill="#c62828"/>
+ <text x="50" y="47" text-anchor="middle" class="t" style="fill:#fff" font-size="10">${it.closed?'ĐÓNG':'MỞ'}</text>`};
+const meterSpec={amm:{u:'A',ranges:[0.6,10],major:[0.2,2],minor:[0.02,0.2],lab:['−','0,6','10'],name:'Ampe kế'},vol:{u:'V',ranges:[3,30],major:[1,10],minor:[0.1,1],lab:['−','3','30'],name:'Vôn kế'}};
+function currentMeterRange(it){
+ const has=terminal=>wires.some(w=>w.a===it.id+':'+terminal||w.b===it.id+':'+terminal);
+ if(has('p2'))return 1;if(has('p1'))return 0;return it.range===1?1:0
+}
+function setMeterRange(it,range){
+ const target=it.id+':p'+(range===1?'2':'1'),prefix=it.id+':';
+ it.range=range;
+ const remap=key=>key.startsWith(prefix)&&(key.endsWith(':p1')||key.endsWith(':p2'))?target:key;
+ wires.forEach(w=>{w.a=remap(w.a);w.b=remap(w.b)});
+ if(typeof X!=='undefined')X.queue.forEach(q=>{q.a=remap(q.a);q.b=remap(q.b)});
+ recalc();
+ if(typeof syncQueue==='function'&&mode==='exp')syncQueue();
+ renderInsp()
+}
+function meterDraw(it,r){
+ const sp=meterSpec[it.type],cx=70,cy=94,rg=r&&r.rg>=0?r.rg:(it.range==null?-1:it.range);
+ let s=`<rect class="pl" x="0" y="0" width="140" height="150" rx="12"/><rect class="dial" x="10" y="10" width="120" height="92" rx="6"/>`;
+ sp.ranges.forEach((M,ri)=>{
+  const ro=ri?44:58,rl=ri?33:48,op=(rg<0||rg===ri)?1:.3,n=Math.round(M/sp.minor[ri]),every=Math.round(sp.major[ri]/sp.minor[ri]);
+  let g='';
+  for(let i=0;i<=n;i++){const th=(-50+100*i/n)*Math.PI/180,mj=i%every===0,r1=ro-(mj?7:3.5);
+   g+=`<line x1="${(cx+r1*Math.sin(th)).toFixed(1)}" y1="${(cy-r1*Math.cos(th)).toFixed(1)}" x2="${(cx+ro*Math.sin(th)).toFixed(1)}" y2="${(cy-ro*Math.cos(th)).toFixed(1)}" stroke="#222" stroke-width="${mj?1.4:.7}"/>`;
+   if(mj)g+=`<text class="dt" x="${(cx+rl*Math.sin(th)).toFixed(1)}" y="${(cy-rl*Math.cos(th)+2.5).toFixed(1)}" text-anchor="middle" font-size="7.5">${f(i*sp.minor[ri],ri===0&&it.type==='amm'?1:0).replace(/,0$/,'')}</text>`}
+  s+=`<g opacity="${op}">${g}</g>`});
+ const nf=it.nf||0,th=(-50+100*nf)*Math.PI/180;
+ s+=`<text class="dt" x="70" y="76" text-anchor="middle" font-size="17" font-weight="700">${sp.u}</text>
+ <line x1="${cx}" y1="${cy}" x2="${(cx+56*Math.sin(th)).toFixed(1)}" y2="${(cy-56*Math.cos(th)).toFixed(1)}" stroke="#c62828" stroke-width="1.8"/><circle cx="${cx}" cy="${cy}" r="4" fill="#333"/>
+ <rect x="28" y="106" width="84" height="19" rx="3" fill="var(--lcd)" stroke="#0004"/>
+ <text class="dt" x="70" y="120" text-anchor="middle" font-size="12" font-weight="600" style="font-variant-numeric:tabular-nums">${opts.digital?(r&&r.rg>=0?(r.over?'quá tải':f(r.v,sp.u==='A'?3:2)+' '+sp.u):'— '+sp.u):'· · ·'}</text>
+ <text x="4" y="-5" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))}${rg>=0?' · thang '+f(sp.ranges[rg],sp.u==='A'?1:0).replace(/,0$/,''):''}</text>`;
+ return s}
+['amm','vol'].forEach(k=>{T[k]={name:meterSpec[k].name,pre:k==='amm'?'A':'V',w:140,h:150,init:{nf:0,range:null},draw:meterDraw,
+ terms:it=>[{k:'n',x:24,y:138,col:'black',lab:'−'},{k:'p1',x:70,y:138,col:'red',lab:meterSpec[k].lab[1]},{k:'p2',x:116,y:138,col:'red',lab:meterSpec[k].lab[2]}]}});
+T.dayR={name:'Dây điện trở (100 cm)',pre:'Dây',w:270,h:84,init:{pos:20},
+ terms:it=>[{k:'a',x:12,y:66,col:'black',lab:'A'},{k:'c',x:20+it.pos*2.3,y:66,col:'red',lab:'C'},{k:'b',x:258,y:66,col:'black',lab:'B'}],
+ draw:it=>{const xs=20+it.pos*2.3;let tk='';for(let i=0;i<=100;i+=2){const mj=i%10===0;tk+=`<line x1="${20+i*2.3}" y1="36" x2="${20+i*2.3}" y2="${mj?46:41}" stroke="#222" stroke-width="${mj?1:.6}"/>`;if(mj)tk+=`<text class="dt" x="${20+i*2.3}" y="${i%20===0?56:56}" text-anchor="middle" font-size="7">${i}</text>`}
+ return `<rect class="pl" x="0" y="0" width="270" height="84" rx="8"/><rect x="14" y="32" width="242" height="22" rx="2" fill="#f5f5ee"/>${tk}<line x1="20" y1="26" x2="250" y2="26" stroke="#b9772f" stroke-width="3.5" stroke-linecap="round"/>
+ <line x1="${xs}" y1="30" x2="${xs}" y2="66" stroke="#333" stroke-width="2"/><g class="slider" data-slider="${it.id}"><rect x="${xs-9}" y="15" width="18" height="20" rx="4" fill="#333" stroke="#fff" stroke-width="1.5"/><path d="M${xs-4},25 h8" stroke="#fff" stroke-width="2"/></g>
+ <text x="${Math.min(Math.max(xs,34),236)}" y="9" text-anchor="middle" class="t" style="fill:#fff" font-weight="700" font-size="11">${escapeHTML(labelOf(it))} · AC = ${it.pos} cm</text>${opts.real?`<text x="134" y="79" class="t" style="fill:#fff" font-size="9" text-anchor="middle">${R0} Ω/cm</text>`:''}`}};
+T.compass={name:'La bàn',pre:'L',w:60,h:60,init:{ang:-Math.PI/2},terms:()=>[],
+ draw:it=>`<circle cx="30" cy="30" r="28" fill="#f4efe0" stroke="#555" stroke-width="3"/><text x="30" y="11" text-anchor="middle" class="dt" font-size="8" font-weight="700">B</text><text x="30" y="55" text-anchor="middle" class="dt" font-size="8">N</text><text x="9" y="33" text-anchor="middle" class="dt" font-size="8">T</text><text x="51" y="33" text-anchor="middle" class="dt" font-size="8">Đ</text>
+ <g transform="translate(30 30) rotate(${(it.ang*180/Math.PI).toFixed(1)})"><path d="M20,0 L-1,-4.5 L-1,4.5Z" fill="#d32f2f"/><path d="M-20,0 L1,-4.5 L1,4.5Z" fill="#2a62c9"/></g><circle cx="30" cy="30" r="2" fill="#222"/>
+ <text x="2" y="-3" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))}</text>`};
+T.coil={name:'Cuộn dây',pre:'Cuộn ',w:210,h:90,init:{core:false,turns:8},R:2,
+ terms:()=>[{k:'a',x:8,y:62,col:'black',lab:'A'},{k:'b',x:202,y:62,col:'black',lab:'B'}],
+ draw:(it,r)=>{let s='';const I=r?r.I:0,n=it.turns,x0=36,x1=174,p=(x1-x0)/n;
+  if(it.core)s+=`<rect x="26" y="30" width="158" height="22" rx="3" fill="url(#silver)" stroke="#555"/>`;
+  for(let i=0;i<n;i++){const x=x0+i*p;s+=`<line x1="${x+p*.55}" y1="64" x2="${x+p}" y2="22" stroke="#b9772f" stroke-width="3" opacity=".35"/>`}
+  s+=`<path d="M8,62 L${x0},62 L${x0},22" fill="none" stroke="#b9772f" stroke-width="3"/><path d="M${x1},64 L202,62" fill="none" stroke="#b9772f" stroke-width="3"/>`;
+  for(let i=0;i<n;i++){const x=x0+i*p;s+=`<line x1="${x}" y1="22" x2="${x+p*.55}" y2="64" stroke="#d58a2f" stroke-width="3.5" stroke-linecap="round"/>`}
+  if(opts.hints&&Math.abs(I)>.02){const nr=I>0;
+   const pill=(x,isN)=>`<rect x="${x-14}" y="0" width="28" height="18" rx="9" fill="${isN?'#d32f2f':'#2a62c9'}"/><text x="${x}" y="13" text-anchor="middle" class="tl" font-size="12">${isN?'N':'S'}</text>`;
+   s+=pill(x0-6,!nr)+pill(x1+6,nr);
+   s+=`<path d="M${I>0?70:140},82 H${I>0?140:70}" stroke="#ffd400" stroke-width="3" marker-end="url(#ar)"/><text x="105" y="79" text-anchor="middle" class="t" style="fill:#ffd400" font-size="10" font-weight="700">I</text>`}
+  return s+`<text x="2" y="-3" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))} · ${it.turns} vòng${it.core?' · lõi sắt':''}</text>`}};
+T.bar={name:'Nam châm thẳng',pre:'NC',w:140,h:80,init:{flip:false},terms:()=>[],
+ draw:it=>{const interaction=barInteraction(it),left=it.flip?'S':'N',right=it.flip?'N':'S';
+  return `<rect x="0" y="0" width="70" height="35" fill="${it.flip?'#2a62c9':'#d32f2f'}"/><rect x="70" y="0" width="70" height="35" fill="${it.flip?'#d32f2f':'#2a62c9'}"/><rect x="0" y="0" width="140" height="35" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="35" y="25" text-anchor="middle" class="tl" font-size="17">${left}</text><text x="105" y="25" text-anchor="middle" class="tl" font-size="17">${right}</text>
+  <circle cx="38" cy="47" r="9" fill="#222"/><circle cx="102" cy="47" r="9" fill="#222"/><circle cx="38" cy="47" r="3" fill="#ddd"/><circle cx="102" cy="47" r="3" fill="#ddd"/>
+  ${interaction?`<text x="70" y="72" text-anchor="middle" class="tl" font-size="11">${interaction.attract?'HÚT ←':'ĐẨY →'}</text>`:`<text x="70" y="72" text-anchor="middle" class="tl" font-size="10">kéo nam châm lại gần</text>`}
+  <text x="2" y="-3" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))} · có bánh xe</text>`}};
+T.uMag={name:'Nam châm chữ U',pre:'Nam châm U',w:250,h:220,init:{flip:false},terms:()=>[],
+ draw:it=>{const top=it.flip?'S':'N',bottom=it.flip?'N':'S',ct=it.flip?'#2a62c9':'#d32f2f',cb=it.flip?'#d32f2f':'#2a62c9';
+  return `<rect x="10" y="20" width="50" height="180" rx="8" fill="#5b6268" stroke="#222" stroke-width="2"/><rect x="58" y="20" width="142" height="48" fill="${ct}" stroke="#222" stroke-width="2"/><rect x="58" y="152" width="142" height="48" fill="${cb}" stroke="#222" stroke-width="2"/>
+  <text x="178" y="52" text-anchor="middle" class="tl" font-size="20">${top}</text><text x="178" y="184" text-anchor="middle" class="tl" font-size="20">${bottom}</text>
+  <text x="32" y="116" text-anchor="middle" class="tl" font-size="11">GIÁ ĐỠ</text><text x="2" y="-3" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))} · cực trên ${top}</text>`}};
+T.eCore={name:'Cuộn dây lõi sắt',pre:'Lõi điện từ',w:130,h:160,R:2,init:{turns:8},
+ terms:()=>[{k:'a',x:18,y:145,col:'black',lab:'A'},{k:'b',x:112,y:145,col:'black',lab:'B'}],
+ draw:(it,r)=>{const I=r?r.I:0,pole=I>.02?'S':I<-.02?'N':'—',other=pole==='S'?'N':pole==='N'?'S':'—',interaction=coreInteraction(it),color=p=>p==='S'?'#2a62c9':p==='N'?'#d32f2f':'#666';
+  let loops='';for(let y=43;y<=101;y+=12)loops+=`<path d="M38 ${y} C10 ${y-8} 10 ${y+8} 38 ${y+2} M92 ${y} C120 ${y-8} 120 ${y+8} 92 ${y+2}" fill="none" stroke="#d58a2f" stroke-width="4"/>`;
+  return `<rect x="52" y="28" width="26" height="98" rx="4" fill="url(#silver)" stroke="#555" stroke-width="2"/>${loops}
+  <rect x="48" y="4" width="34" height="20" rx="9" fill="${color(pole)}"/><text x="65" y="19" text-anchor="middle" class="tl" font-size="12">${pole}</text>
+  <rect x="48" y="128" width="34" height="20" rx="9" fill="${color(other)}"/><text x="65" y="143" text-anchor="middle" class="tl" font-size="12">${other}</text>
+  ${interaction?`<text x="65" y="83" text-anchor="middle" class="tl" font-size="10">${interaction.attract?'HÚT ↑':'ĐẨY ↓'}</text>`:''}
+  <text x="2" y="-3" class="t" style="fill:#fff" font-size="10">${escapeHTML(labelOf(it))} · ${it.turns} vòng</text>`}};
+T.kit={name:'Nam châm chữ U + dây dẫn',pre:'',w:250,h:190,R:0.5,init:{flip:false,dy:0},
+ terms:()=>[{k:'a',x:50,y:166,col:'black',lab:'A'},{k:'b',x:200,y:166,col:'red',lab:'B'}],
+ draw:(it,r)=>{const L=it.flip?'S':'N',Rr=it.flip?'N':'S',cl=it.flip?'#2a62c9':'#d32f2f',cr=it.flip?'#d32f2f':'#2a62c9',bx=it.flip?-1:1,I=r?r.I:0,dy=it.dy||0;
+  let s=`<rect class="pl" x="0" y="140" width="250" height="50" rx="8"/><rect x="10" y="8" width="48" height="124" fill="${cl}"/><rect x="192" y="8" width="48" height="124" fill="${cr}"/><rect x="58" y="8" width="67" height="32" fill="${cl}"/><rect x="125" y="8" width="67" height="32" fill="${cr}"/>
+  <rect x="10" y="8" width="230" height="124" fill="none" stroke="#222" stroke-width="2"/><rect x="58" y="40" width="134" height="92" fill="var(--panel)" opacity=".18"/>
+  <text x="34" y="76" text-anchor="middle" class="tl" font-size="22">${L}</text><text x="216" y="76" text-anchor="middle" class="tl" font-size="22">${Rr}</text>`;
+  [58,78,100,120].forEach(y=>{s+=`<line x1="${bx>0?66:184}" y1="${y}" x2="${bx>0?184:66}" y2="${y}" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 4" opacity=".7" marker-end="url(#arw)"/>`});
+  const cy=84+dy;
+  s+=`<circle cx="125" cy="${cy}" r="11" fill="#b9772f" stroke="#222" stroke-width="2"/>`;
+  if(Math.abs(I)>.02){const into=I>0;s+=into?`<path d="M119,${cy-6} L131,${cy+6 } M131,${cy-6} L119,${cy+6}" stroke="#222" stroke-width="2"/>`:`<circle cx="125" cy="${cy}" r="3" fill="#222"/>`;
+   if(opts.hints&&Math.abs(dy)>3){const d=dy>0?1:-1;s+=`<line x1="125" y1="${cy+d*13}" x2="125" y2="${cy+d*(13+Math.min(26,Math.abs(dy)*.9))}" stroke="#ffd400" stroke-width="4" marker-end="url(#ay)"/><text x="141" y="${cy+d*30}" class="t" style="fill:#ffd400" font-size="13" font-weight="700">F</text>`}}
+  return s+`<text x="125" y="156" text-anchor="middle" class="tl" font-size="10">dây dẫn ⟂ mặt giấy: I ${I>0?'⊗ vào':'⊙ ra'}</text><text x="2" y="-3" class="t" style="fill:#fff" font-size="11">${escapeHTML(labelOf(it))}</text>`}};
+T.railMotor={name:'Thanh dẫn trượt trên ray',pre:'Thanh trượt',w:450,h:210,R:2,init:{flip:false,pos:310},
+ terms:()=>[{k:'a',x:26,y:82,col:'red',lab:'A'},{k:'b',x:26,y:148,col:'black',lab:'B'}],
+ draw:(it,r)=>{const I=r?r.I:0,state=railMotorState(it),x=it.pos||310,bMark=it.flip?'⊗':'⊙';
+  const poleFar=it.flip?'S':'N',poleNear=it.flip?'N':'S',farColor=it.flip?'#2a62c9':'#d32f2f',nearColor=it.flip?'#d32f2f':'#2a62c9';
+  let s=`<rect class="pl" x="0" y="0" width="450" height="210" rx="10"/>
+  <text x="225" y="18" text-anchor="middle" class="dt" font-size="11" font-weight="700">Nam châm chữ U · B ${bMark} vuông góc mặt ray</text>
+  <rect x="92" y="44" width="328" height="144" rx="8" fill="#4c91d9" opacity=".1" stroke="#2a62c9" stroke-dasharray="5 4"/>
+  <rect x="112" y="48" width="92" height="22" rx="5" fill="${farColor}" stroke="#222" stroke-width="1.5"/>
+  <text x="158" y="63" text-anchor="middle" class="tl" font-size="10">${poleFar} · phía xa</text>
+  <rect x="28" y="73" width="392" height="18" rx="4" fill="url(#silver)" stroke="#59636b" stroke-width="2"/>
+  <rect x="28" y="139" width="392" height="18" rx="4" fill="url(#silver)" stroke="#59636b" stroke-width="2"/>
+  <text x="36" y="69" class="dt" font-size="9">ray nhôm A</text><text x="36" y="172" class="dt" font-size="9">ray nhôm B</text>
+  <rect x="112" y="160" width="92" height="22" rx="5" fill="${nearColor}" stroke="#222" stroke-width="1.5"/>
+  <text x="158" y="175" text-anchor="middle" class="tl" font-size="10">${poleNear} · phía gần</text>
+  <text x="158" y="111" text-anchor="middle" class="dt" font-size="13">B ${bMark}</text>
+  <rect x="${x-8}" y="77" width="16" height="76" rx="5" fill="#b9772f" stroke="#513914" stroke-width="2"/>
+  <circle cx="${x}" cy="82" r="5" fill="#f3cf83" stroke="#513914"/><circle cx="${x}" cy="148" r="5" fill="#f3cf83" stroke="#513914"/>
+  <text x="${x+16}" y="118" class="dt" font-size="11" font-weight="700">${Math.abs(I)>.02?(I>0?'I ↓':'I ↑'):'I = 0'}</text>`;
+  if(state){const start=state.toward?x-18:x+18,end=state.toward?x-54:x+54;
+   s+=`<line x1="${start}" y1="115" x2="${end}" y2="115" stroke="#c62828" stroke-width="4" marker-end="url(#ar)"/><text x="270" y="199" text-anchor="middle" class="dt" font-size="10" font-weight="700">F ${state.toward?'← về phía nam châm':'→ ra xa nam châm'}</text>`
+  }else s+=`<text x="270" y="199" text-anchor="middle" class="dt" font-size="10">Đóng K để quan sát thanh trượt</text>`;
+  return s+`<text x="2" y="-3" class="t" style="fill:#fff" font-size="10">${escapeHTML(labelOf(it))} · thanh sắt dẫn điện</text>`}};
+const NAMES={pin:'Pin',bulb:'Bóng đèn',res:'Điện trở',sw:'Công tắc',amm:'Ampe kế',vol:'Vôn kế',dayR:'Dây điện trở',coil:'Cuộn dây',eCore:'Cuộn dây lõi sắt',uMag:'Nam châm chữ U',compass:'La bàn',bar:'Nam châm thẳng có bánh xe',kit:'Nam châm U + dây',railMotor:'Thanh dẫn trượt trên ray'};
+function addItem(type,x,y,props={}){
+ const n=items.filter(i=>i.type===type).length+1,sp=T[type];
+ const it={id:uid++,type,x,y,...JSON.parse(JSON.stringify(sp.init||{})),...props};
+ if(!it.tag&&sp.pre)it.tag=sp.pre+n; items.push(it);return it}
+const termList=it=>T[it.type].terms(it);
+function termAbs(key){const [id,k]=key.split(':'),it=byId(+id);if(!it)return null;const t=termList(it).find(t=>t.k===k);return t?{x:it.x+t.x,y:it.y+t.y,t,it}:null}
+function addWire(a,b){if(a===b||!termAbs(a)||!termAbs(b))return;if(wires.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a)))return;wires.push({id:uid++,a,b});
+ [a,b].forEach(key=>{const [id,terminal]=key.split(':'),it=byId(+id);if(it&&(it.type==='amm'||it.type==='vol')&&(terminal==='p1'||terminal==='p2'))it.range=terminal==='p2'?1:0})}
+function solve(){
+ const par={},find=x=>{if(par[x]===undefined)par[x]=x;while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x},uni=(a,b)=>{par[find(a)]=find(b)};
+ const wired=new Set();
+ wires.forEach(w=>{uni(w.a,w.b);wired.add(w.a);wired.add(w.b)});
+ items.forEach(it=>termList(it).forEach(t=>find(it.id+':'+t.k)));
+ items.forEach(it=>{if(it.type==='amm'||it.type==='vol')uni(it.id+':p1',it.id+':p2');if(it.type==='sw'&&it.closed)uni(it.id+':a',it.id+':b')});
+ const idx={};let n=0;Object.keys(par).forEach(k=>{const r=find(k);if(idx[r]===undefined)idx[r]=n++});
+ const nd=(id,k)=>idx[find(id+':'+k)];
+ const G=Array.from({length:n},()=>new Float64Array(n)),b=new Float64Array(n);
+ const g=(i,j,v)=>{G[i][i]+=v;G[j][j]+=v;G[i][j]-=v;G[j][i]-=v};
+ const E=CUSTOM_PARAMS.voltage||9,rb=0.3,els=[];
+ items.forEach(it=>{const id=it.id;
+  if(it.type==='pin'){const p=nd(id,it.flip?'l':'r'),m=nd(id,it.flip?'r':'l');g(p,m,1/rb);b[p]+=E/rb;b[m]-=E/rb;els.push({it,p,m})}
+  else if(it.type==='bulb'||it.type==='res'){const a=nd(id,'a'),c=nd(id,'b');g(a,c,1/it.R);els.push({it,a,c,R:it.R})}
+  else if(it.type==='coil'||it.type==='eCore'||it.type==='kit'||it.type==='railMotor'){const a=nd(id,'a'),c=nd(id,'b'),R=T[it.type].R;g(a,c,1/R);els.push({it,a,c,R})}
+  else if(it.type==='dayR'){const a=nd(id,'a'),c=nd(id,'c'),e=nd(id,'b'),R1=Math.max(.005,R0*it.pos),R2=Math.max(.005,R0*(100-it.pos));g(a,c,1/R1);g(c,e,1/R2);els.push({it,a,c,e,R1,R2})}
+  else if(it.type==='amm'){const p=nd(id,'p1'),m=nd(id,'n'),connected=wired.has(id+':p1')||wired.has(id+':p2'),rg=connected?(it.range===1?1:0):-1,R=rg===1?.05:.1;g(p,m,1/R);els.push({it,p,m,R,rg})}
+  else if(it.type==='vol'){const p=nd(id,'p1'),m=nd(id,'n'),connected=wired.has(id+':p1')||wired.has(id+':p2'),rg=connected?(it.range===1?1:0):-1,R=rg===1?15000:3000;g(p,m,1/R);els.push({it,p,m,R,rg})}
+ });
+ for(let i=0;i<n;i++)G[i][i]+=1e-9;
+ // Gauss
+ const A=G.map((r,i)=>[...r,b[i]]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];const d=A[c][c];if(Math.abs(d)<1e-15)continue;
+  for(let r=c+1;r<n;r++){const m=A[r][c]/d;if(m)for(let k=c;k<=n;k++)A[r][k]-=m*A[c][k]}}
+ const V=new Float64Array(n);for(let r=n-1;r>=0;r--){let s=A[r][n];for(let k=r+1;k<n;k++)s-=A[r][k]*V[k];V[r]=Math.abs(A[r][r])<1e-15?0:s/A[r][r]}
+ const res={},warn=[];let ipin=0,pins=0;
+ els.forEach(e=>{const it=e.it;
+  if(it.type==='pin'){const I=(E-(V[e.p]-V[e.m]))/rb;res[it.id]={I};ipin=Math.max(ipin,Math.abs(I));pins++}
+  else if(it.type==='bulb'||it.type==='res'||it.type==='coil'||it.type==='eCore'||it.type==='kit'||it.type==='railMotor'){const I=(V[e.a]-V[e.c])/e.R;res[it.id]={I,P:I*I*e.R}}
+  else if(it.type==='dayR'){res[it.id]={I:(V[e.a]-V[e.c])/e.R1,I2:(V[e.c]-V[e.e])/e.R2}}
+  else{const isA=it.type==='amm',v=isA?(V[e.p]-V[e.m])/e.R:(V[e.p]-V[e.m]);const mx=e.rg<0?null:(isA?[.6,10]:[3,30])[e.rg];
+   const r={v,rg:e.rg,max:mx,unit:isA?'A':'V',over:mx!=null&&Math.abs(v)>mx*1.03};res[it.id]=r;
+   if(e.rg>=0){if(v<-(isA?.004:.03))warn.push({c:'bad',t:`${it.tag}: đấu ngược cực (kim quay ngược). Đổi hai đầu dây.`});
+    if(r.over)warn.push({c:'bad',t:`${it.tag}: quá tải (${f(Math.abs(v),isA?2:1)} ${r.unit} > ${f(mx,isA?1:0)}). Hãy chuyển sang chốt thang lớn hơn.`})}}});
+ if(pins&&wires.length&&ipin>Math.max(3,totalVoltage()/1.2))warn.push({c:'bad',t:'Đoản mạch! Dòng điện rất lớn, hãy tháo dây nối thẳng hai cực của pin.'});
+ else if(pins&&wires.length&&ipin<1e-4)warn.push({c:'warn',t:'Mạch chưa kín hoặc công tắc đang mở nên chưa có dòng điện.'});
+ sim={res,warn,wired}}
+function fieldAt(x,y){let bx=0,by=-1;
+ items.forEach(it=>{let m=0,cx,cy;
+  if(it.type==='coil'){const r=sim.res[it.id];if(!r)return;m=r.I*(it.core?3:1)*(it.turns/8);cx=it.x+105;cy=it.y+42}
+  else if(it.type==='bar'){m=it.flip?.35:-.35;cx=it.x+70;cy=it.y+20}
+  else return;
+  const dx=x-cx,dy=y-cy,r2=dx*dx+dy*dy+45*45,rr=Math.sqrt(r2),ux=dx/rr,uy=dy/rr,s=Math.sign(m)||1,a=Math.abs(m),k=3.5*a/Math.pow(r2/1e4,1.5);
+  bx+=k*(3*(s*ux)*ux-s);by+=k*(3*(s*ux)*uy)});
+ return{x:bx,y:by}}
+function barInteraction(bar){
+ const coil=items.find(it=>it.type==='coil'),r=coil&&sim.res[coil.id];
+ if(!coil||!r||Math.abs(r.I)<.05)return null;
+ const side=bar.x+70>=coil.x+105?1:-1;
+ const coilPole=(r.I>0)===(side>0)?'N':'S';
+ const facingPole=side>0?(bar.flip?'S':'N'):(bar.flip?'N':'S');
+ const gap=side>0?bar.x-(coil.x+210):coil.x-(bar.x+140);
+ if(gap>220)return null;
+ const attract=coilPole!==facingPole;
+ return{attract,gap,dir:side>0?(attract?-1:1):(attract?1:-1),coilPole,facingPole}
+}
+function coreInteraction(core){
+ const magnet=items.find(it=>it.type==='uMag'),r=sim.res[core.id];
+ if(!magnet||!r||Math.abs(r.I)<.05)return null;
+ const magnetTop=magnet.flip?'S':'N',coreTop=r.I>0?'S':'N';
+ return{attract:magnetTop!==coreTop,magnetTop,coreTop}
+}
+function railMotorState(motor){
+ const r=sim.res[motor.id];
+ if(!r||Math.abs(r.I)<.02)return null;
+ const toward=(r.I>0)!==motor.flip;
+ return{toward,dir:toward?-1:1,I:r.I}
+}
+function wirePath(a,b,id){const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),sag=Math.min(120,18+dist*.2),sd=(id%2?1:-1)*Math.min(60,Math.abs(dy)*.2+10),o=Math.abs(dx)<80?sd:0;
+ return `M${a.x},${a.y} C${a.x+o},${a.y+sag} ${b.x+o},${b.y+sag} ${b.x},${b.y}`}
+function wireColor(w){const a=termAbs(w.a),b=termAbs(w.b);return(a&&a.t.col==='red')||(b&&b.t.col==='red')?'#d32f2f':'#1b1b1b'}
+function schematicGlyph(edge,cx,cy,reverse=false,leftPlanned=false,rightPlanned=false){
+ const type=edge.symbolType,it=edge.it,title=escapeHTML(edge.label),name=escapeHTML(edge.name||NAMES[type]||type);
+ const leftKey=reverse?edge.bKey:edge.aKey,leftPositive=edge.positiveKey===leftKey;
+ const lead=(side,d)=>`<path class="diagram-line${(side==='left'?leftPlanned:rightPlanned)?' diagram-planned':''}" d="${d}"/>`;
+ let half=38,shape='';
+ if(type==='pin'){
+  half=28;
+  const longX=leftPositive?cx-5:cx+5,shortX=leftPositive?cx+7:cx-7;
+  shape=`${lead('left',`M${cx-half} ${cy}H${leftPositive?longX:shortX}`)}${lead('right',`M${leftPositive?shortX:longX} ${cy}H${cx+half}`)}<path class="diagram-line" d="M${longX} ${cy-19}V${cy+19}M${shortX} ${cy-12}V${cy+12}"/>
+   <text class="diagram-small" x="${leftPositive?longX:shortX}" y="${cy-23}" text-anchor="middle">${leftPositive?'+':'−'}</text><text class="diagram-small" x="${leftPositive?shortX:longX}" y="${cy-23}" text-anchor="middle">${leftPositive?'−':'+'}</text>`;
+ }else if(type==='bulb'){
+  half=42;
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-21}`)}${lead('right',`M${cx+21} ${cy}H${cx+half}`)}<circle class="diagram-symbol" cx="${cx}" cy="${cy}" r="21"/><path class="diagram-line" d="m${cx-12} ${cy-12} 24 24m0-24-24 24"/>`;
+ }else if(type==='res'){
+  half=42;
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-21}`)}${lead('right',`M${cx+21} ${cy}H${cx+half}`)}<rect class="diagram-symbol" x="${cx-21}" y="${cy-13}" width="42" height="26" rx="1"/>`;
+ }else if(type==='sw'){
+  half=36;
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-20}`)}${lead('right',`M${cx+20} ${cy}H${cx+half}`)}<circle cx="${cx-20}" cy="${cy}" r="3.5" fill="var(--ink)"/><circle cx="${cx+20}" cy="${cy}" r="3.5" fill="var(--ink)"/><path class="diagram-line" d="M${cx-20} ${cy}L${cx+18} ${it.closed?cy:cy-20}"/>`;
+ }else if(type==='amm'||type==='vol'){
+  half=34;
+  const mark=type==='amm'?'A':'V';
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-18}`)}${lead('right',`M${cx+18} ${cy}H${cx+half}`)}<circle class="diagram-symbol" cx="${cx}" cy="${cy}" r="18"/><text class="diagram-meter" x="${cx}" y="${cy+5}" text-anchor="middle">${mark}</text>
+   <text class="diagram-small" x="${cx-half+3}" y="${cy-11}" text-anchor="middle">${leftPositive?'−':'+'}</text><text class="diagram-small" x="${cx+half-3}" y="${cy-11}" text-anchor="middle">${leftPositive?'+':'−'}</text>`;
+ }else if(type==='coil'||type==='eCore'){
+  half=43;
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-35}`)}${lead('right',`M${cx+35} ${cy}H${cx+half}`)}<path class="diagram-line" d="M${cx-35} ${cy}c0-19 12-19 12 0s12 19 12 0 12-19 12 0 12 19 12 0 12-19 12 0"/>`;
+ }else{
+  half=40;
+  const mark=type==='railMotor'?'D':type==='kit'?'I':'R';
+  shape=`${lead('left',`M${cx-half} ${cy}H${cx-22}`)}${lead('right',`M${cx+22} ${cy}H${cx+half}`)}<rect class="diagram-symbol" x="${cx-22}" y="${cy-14}" width="44" height="28"/><text class="diagram-meter" x="${cx}" y="${cy+5}" text-anchor="middle">${mark}</text>`;
+ }
+ const value=edge.value==null?'':`<text class="diagram-small" x="${cx}" y="${cy+30}" text-anchor="middle">${escapeHTML(edge.value)}</text>`;
+ return{half,html:`<g class="diagram-device"><text class="diagram-label" x="${cx}" y="${cy-31}" text-anchor="middle">${title}</text>${shape}${value}</g>`}
+}
+function schematicWire(x1,y1,x2,y2,planned=false){
+ return `<path class="diagram-line${planned?' diagram-planned':''}" d="M${x1} ${y1}L${x2} ${y2}"/>`
+}
+function drawSchematicEdge(edge,x1,y1,x2,y2,reverse,plannedKeys){
+ const cx=(x1+x2)/2,cy=(y1+y2)/2;
+ const leftKey=reverse?edge.bKey:edge.aKey,rightKey=reverse?edge.aKey:edge.bKey;
+ const leftPlan=plannedKeys.has(leftKey),rightPlan=plannedKeys.has(rightKey);
+ const symbol=schematicGlyph(edge,cx,cy,reverse,leftPlan,rightPlan);
+ return schematicWire(x1,y1,cx-symbol.half,cy,leftPlan)+symbol.html+schematicWire(cx+symbol.half,cy,x2,y2,rightPlan)
+}
+function schematicEdgeList(electrical,actual,planned){
+ const allTerms=new Set();
+ electrical.forEach(it=>termList(it).forEach(t=>allTerms.add(it.id+':'+t.k)));
+ const parent=new Map(Array.from(allTerms,key=>[key,key]));
+ const find=key=>{let root=key;while(parent.get(root)!==root)root=parent.get(root);while(parent.get(key)!==key){const next=parent.get(key);parent.set(key,root);key=next}return root};
+ const union=(a,b)=>{if(parent.has(a)&&parent.has(b))parent.set(find(a),find(b))};
+ const positiveMeters=new Map();
+ electrical.forEach(it=>{
+  if(it.type==='amm'||it.type==='vol'){
+   const prefix=it.id+':',connected=[...actual,...planned].flatMap(w=>[w.a,w.b]).filter(k=>k.startsWith(prefix));
+   const positive=connected.find(k=>k===prefix+'p2')||connected.find(k=>k===prefix+'p1')||prefix+(it.range===1?'p2':'p1');
+   positiveMeters.set(it.id,positive.slice(prefix.length));
+   union(prefix+'p1',prefix+'p2');
+  }
+ });
+ [...actual,...planned].forEach(w=>union(w.a,w.b));
+ const edges=[];
+ electrical.forEach(it=>{
+  const terms=termList(it);
+  const make=(a,b,symbolType=it.type,label=labelOf(it),value='')=>{
+   const positiveKey=it.type==='pin'?it.id+':'+terms.find(t=>t.col==='red').k:(it.type==='amm'||it.type==='vol'?it.id+':'+positiveMeters.get(it.id):null);
+   edges.push({id:`${it.id}-${edges.length}`,it,symbolType,label,name:NAMES[symbolType]||NAMES[it.type],value,aKey:it.id+':'+a,bKey:it.id+':'+b,positiveKey,nodeA:find(it.id+':'+a),nodeB:find(it.id+':'+b)})
+  };
+  if(it.type==='dayR'){
+   make('a','c','res',`${labelOf(it)} · AC`,`${f(R0*it.pos,1)} Ω`);
+   make('c','b','res',`${labelOf(it)} · CB`,`${f(R0*(100-it.pos),1)} Ω`);
+  }else if(it.type==='amm'||it.type==='vol')make('n',positiveMeters.get(it.id));
+  else if(terms.length>=2)make(terms[0].k,terms[terms.length-1].k,undefined,undefined,it.type==='res'?`${f(it.R,1)} Ω`:'');
+ });
+ return edges
+}
+function graphForEdges(edges){
+ const adjacency=new Map(),add=(node,edge)=>{if(!adjacency.has(node))adjacency.set(node,[]);adjacency.get(node).push(edge)};
+ edges.forEach(edge=>{add(edge.nodeA,edge);add(edge.nodeB,edge)});
+ const components=[],seen=new Set();
+ edges.forEach(edge=>{
+  if(seen.has(edge.id))return;
+  const queue=[edge.nodeA],nodes=new Set(),partEdges=new Map();
+  while(queue.length){
+   const node=queue.pop();if(nodes.has(node))continue;nodes.add(node);
+   (adjacency.get(node)||[]).forEach(e=>{partEdges.set(e.id,e);if(!nodes.has(e.nodeA))queue.push(e.nodeA);if(!nodes.has(e.nodeB))queue.push(e.nodeB)});
+  }
+  partEdges.forEach(e=>seen.add(e.id));components.push({edges:[...partEdges.values()],nodes:[...nodes],adjacency})
+ });
+ return components
+}
+function orderedPath(start,finish,adjacency){
+ const paths=[],used=new Set();
+ (adjacency.get(start)||[]).forEach(first=>{
+  if(used.has(first.id))return;
+  const path=[];let edge=first,node=start,prev=null,guard=0;
+  while(edge&&guard++<100){
+   if(used.has(edge.id))break;
+   used.add(edge.id);path.push({edge,reverse:node===edge.nodeB});
+   node=node===edge.nodeA?edge.nodeB:edge.nodeA;
+   if(node===finish){paths.push(path);break}
+   const next=(adjacency.get(node)||[]).filter(e=>e.id!==edge.id&&!used.has(e.id));
+   if(next.length!==1)break;
+   prev=edge;edge=next[0];
+  }
+ });
+ return paths
+}
+function layoutCircuit(component,baseY,width,plannedKeys){
+ const {edges,nodes,adjacency}=component,degree=new Map(nodes.map(n=>[n,(adjacency.get(n)||[]).length]));
+ const junctions=nodes.filter(n=>degree.get(n)>=3),parts=[];
+ const isCycle=edges.length===nodes.length&&nodes.every(n=>degree.get(n)===2);
+ if(isCycle){
+  const order=[],used=new Set();let node=edges[0].nodeA,start=node,edge=edges[0],guard=0;
+  while(edge&&guard++<=edges.length){
+   if(used.has(edge.id))break;
+   const reverse=node===edge.nodeB;order.push({edge,reverse});used.add(edge.id);
+   node=reverse?edge.nodeA:edge.nodeB;if(node===start)break;
+   edge=(adjacency.get(node)||[]).find(e=>!used.has(e.id));
+  }
+  if(order.length===edges.length){
+   const y=baseY+64,x0=110,x1=width-110,step=(x1-x0)/order.length;
+   order.forEach((p,i)=>parts.push(drawSchematicEdge(p.edge,x0+i*step,y,x0+(i+1)*step,y,p.reverse,plannedKeys)));
+   const first=order[0],last=order[order.length-1],returnPlanned=plannedKeys.has(first.reverse?first.edge.bKey:first.edge.aKey)||plannedKeys.has(last.reverse?last.edge.aKey:last.edge.bKey);
+   parts.push(`<path class="diagram-line${returnPlanned?' diagram-planned':''}" d="M${x1} ${y}V${y+76}H${x0}V${y}"/>`);
+   return{html:parts.join(''),height:170}
+  }
+ }
+ if(junctions.length===2){
+  const paths=orderedPath(junctions[0],junctions[1],adjacency);
+  if(paths.length>=2&&paths.reduce((sum,p)=>sum+p.length,0)===edges.length){
+   const x0=105,x1=width-105,top=baseY+60,row=118,bottom=top+(paths.length-1)*row;
+   const plannedAt=node=>edges.some(e=>e.nodeA===node&&plannedKeys.has(e.aKey)||e.nodeB===node&&plannedKeys.has(e.bKey));
+   parts.push(`<path class="diagram-line${plannedAt(junctions[0])?' diagram-planned':''}" d="M${x0} ${top}V${bottom}"/><path class="diagram-line${plannedAt(junctions[1])?' diagram-planned':''}" d="M${x1} ${top}V${bottom}"/>`);
+   paths.forEach((path,ri)=>{
+    const y=top+ri*row,step=(x1-x0)/path.length;
+    path.forEach((p,i)=>parts.push(drawSchematicEdge(p.edge,x0+i*step,y,x0+(i+1)*step,y,p.reverse,plannedKeys)));
+    parts.push(`<circle class="diagram-node" cx="${x0}" cy="${y}" r="5"/><circle class="diagram-node" cx="${x1}" cy="${y}" r="5"/>`)
+   });
+   parts.push(`<text class="diagram-small" x="${x0}" y="${top-18}" text-anchor="middle">a</text><text class="diagram-small" x="${x1}" y="${top-18}" text-anchor="middle">b</text>`);
+   return{html:parts.join(''),height:Math.max(150,bottom-baseY+80)}
+  }
+ }
+ if(!junctions.length){
+  const start=nodes.find(n=>degree.get(n)===1);
+  if(start){
+   const order=[],used=new Set();let node=start,edge=(adjacency.get(node)||[])[0],guard=0;
+   while(edge&&guard++<=edges.length&&!used.has(edge.id)){
+    const reverse=node===edge.nodeB;order.push({edge,reverse});used.add(edge.id);node=reverse?edge.nodeA:edge.nodeB;
+    edge=(adjacency.get(node)||[]).find(e=>!used.has(e.id));
+   }
+   if(order.length===edges.length){
+    const y=baseY+64,x0=110,x1=width-110,step=(x1-x0)/order.length;
+    order.forEach((p,i)=>parts.push(drawSchematicEdge(p.edge,x0+i*step,y,x0+(i+1)*step,y,p.reverse,plannedKeys)));
+    parts.push(`<circle class="diagram-open" cx="${x0}" cy="${y}" r="5"/><circle class="diagram-open" cx="${x1}" cy="${y}" r="5"/>`);
+    return{html:parts.join(''),height:150}
+   }
+  }
+ }
+ const root=nodes.find(n=>degree.get(n)===1)||nodes.reduce((best,n)=>degree.get(n)>degree.get(best)?n:best,nodes[0]);
+ const levels=new Map([[root,0]]),queue=[root];
+ while(queue.length){const node=queue.shift();(adjacency.get(node)||[]).forEach(edge=>{
+  const next=node===edge.nodeA?edge.nodeB:edge.nodeA;
+  if(!levels.has(next)){levels.set(next,levels.get(node)+1);queue.push(next)}
+ })}
+ const maxLevel=Math.max(1,...levels.values()),layers=new Map();
+ nodes.forEach(n=>{const level=levels.get(n)||0;if(!layers.has(level))layers.set(level,[]);layers.get(level).push(n)});
+ const rowGap=115,height=Math.max(200,...Array.from(layers.values(),layer=>layer.length*rowGap))+60;
+ const x0=95,x1=width-95,cx0=baseY+height/2,loc=new Map();
+ layers.forEach((layer,level)=>{
+  const stepX=(x1-x0)/maxLevel,x=x0+stepX*level;
+  layer.forEach((node,i)=>loc.set(node,{x,y:cx0+(i-(layer.length-1)/2)*rowGap}));
+ });
+ const groups=new Map();
+ edges.forEach(edge=>{
+  const key=[edge.nodeA,edge.nodeB].sort().join('|');
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(edge)
+ });
+ groups.forEach(group=>group.forEach((edge,i)=>{
+  const a=loc.get(edge.nodeA),b=loc.get(edge.nodeB);
+  if(edge.nodeA===edge.nodeB)return;
+  const reverse=a.x>b.x,left=reverse?b:a,right=reverse?a:b;
+  const leftKey=reverse?edge.bKey:edge.aKey,rightKey=reverse?edge.aKey:edge.bKey;
+  const centerX=(left.x+right.x)/2,offset=(i-(group.length-1)/2)*42,cy=(left.y+right.y)/2+offset;
+  const leftPlan=plannedKeys.has(leftKey),rightPlan=plannedKeys.has(rightKey),glyph=schematicGlyph(edge,centerX,cy,reverse,leftPlan,rightPlan),leftPort=centerX-glyph.half,rightPort=centerX+glyph.half;
+  parts.push(`<path class="diagram-line${plannedKeys.has(leftKey)?' diagram-planned':''}" d="M${left.x} ${left.y}H${leftPort}V${cy}"/>`);
+  parts.push(glyph.html);
+  parts.push(`<path class="diagram-line${plannedKeys.has(rightKey)?' diagram-planned':''}" d="M${rightPort} ${cy}V${right.y}H${right.x}"/>`);
+ }));
+ nodes.forEach((node,i)=>{const p=loc.get(node),junction=degree.get(node)>2;parts.push(`<circle class="${junction?'diagram-node':'diagram-open'}" cx="${p.x}" cy="${p.y}" r="${junction?5:4}"/>${junction?`<text class="diagram-small" x="${p.x}" y="${p.y-9}" text-anchor="middle">${String.fromCharCode(97+i)}</text>`:''}`)});
+ return{html:parts.join(''),height:height+25}
+}
+let schematicKey='';
+function renderSchematic(){
+ const host=$('#schematicCanvas'),note=$('#schematicNote');
+ const key=JSON.stringify({mode,items:items.map(it=>[it.id,it.type,it.label,it.tag,it.R,it.closed,it.flip,it.range,it.turns]),wires:wires.map(w=>[w.a,w.b]),queue:mode==='exp'?X.queue.map(q=>[q.a,q.b]):[],voltage:CUSTOM_PARAMS.voltage});
+ if(key===schematicKey)return;
+ schematicKey=key;
+ const electrical=items.filter(it=>termList(it).length),otherCount=items.length-electrical.length;
+ const actual=wires.map(w=>({a:w.a,b:w.b,planned:false}));
+ const hasWire=(a,b)=>actual.some(w=>(w.a===a&&w.b===b)||(w.a===b&&w.b===a));
+ const planned=[];
+ if(mode==='exp')X.queue.forEach(q=>{if(!hasWire(q.a,q.b))planned.push({a:q.a,b:q.b,planned:true})});
+ const total=actual.length+planned.length;
+ note.textContent=(total?`${actual.length} kết nối đã mắc${planned.length?` · ${planned.length} kết nối gợi ý nét đứt`:''}${otherCount?` · ${otherCount} dụng cụ quan sát không thuộc mạch điện`:''}`:`${electrical.length?'Chưa có dây nối. Các dụng cụ đang được hiển thị với hai đầu cực mở.':'Chưa có dụng cụ điện trên bàn.'}${otherCount?` Có thêm ${otherCount} dụng cụ quan sát.`:''}`)+' Nét liền: dây đã nối; nét đứt: kết nối gợi ý.';
+ if(!electrical.length){host.innerHTML='<p class="hint" style="padding:12px">Thêm dụng cụ có đầu cực để tạo sơ đồ mạch điện.</p>';return}
+ const actualKeys=new Set(actual.flatMap(w=>[w.a,w.b])),plannedKeys=new Set(planned.flatMap(w=>[w.a,w.b]));
+ const edges=schematicEdgeList(electrical,actual,planned),components=graphForEdges(edges);
+ const maxPath=Math.max(1,...components.map(c=>c.edges.length)),width=Math.max(1000,maxPath*105+250);
+ let y=30,html='';
+ components.forEach(component=>{
+  const layout=layoutCircuit(component,y,width,plannedKeys);
+  html+=layout.html;y+=layout.height+28;
+ });
+ const height=Math.max(150,y);
+ host.innerHTML=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Sơ đồ nguyên lý các dụng cụ và kết nối hiện tại">${html}</svg>`;
+}
+function render(){
+ gI.innerHTML=items.map(it=>{const sp=T[it.type],r=sim.res[it.id],s=sel&&sel.k==='i'&&sel.id===it.id;
+  return `<g class="item" data-id="${it.id}" transform="translate(${it.x} ${it.y})"><rect width="${sp.w}" height="${sp.h}" fill="transparent"/>${sp.draw(it,r)}${s?`<rect class="sel" x="-6" y="-6" width="${sp.w+12}" height="${sp.h+12}" rx="10"/>`:''}</g>`}).join('');
+ gW.innerHTML=wires.map(w=>{const a=termAbs(w.a),b=termAbs(w.b);if(!a||!b)return '';const d=wirePath(a,b,w.id),s=sel&&sel.k==='w'&&sel.id===w.id;
+  return `<g data-w="${w.id}">${s?`<path class="wire" d="${d}" stroke="#ffd400" style="stroke-width:10"/>`:''}<path class="wire" d="${d}" stroke="${wireColor(w)}"/><path class="whit" d="${d}"/></g>`}).join('')+(tmpLine?`<path d="${wirePath(termAbs(tmpLine.from),tmpLine.to,0)}" fill="none" stroke="#ffd400" stroke-width="4" stroke-dasharray="7 6"/>`:'');
+ gT.innerHTML=items.map(it=>termList(it).map(t=>{const k=it.id+':'+t.k,x=it.x+t.x,y=it.y+t.y;
+  return `<g class="term" data-t="${k}" transform="translate(${x} ${y})"><circle r="15" fill="transparent"/><circle r="9.5" fill="${TC[t.col]}" stroke="#fff" stroke-width="1.5"/><circle class="ring" r="13"/>${t.lab?`<text class="tl" y="3" text-anchor="middle" font-size="${t.lab.length>1?7:9}">${t.lab}</text>`:''}${pending===k?'<circle r="14" class="hl"/>':''}</g>`}).join('')).join('');
+ gH.innerHTML=hintTerms.map(k=>{const a=termAbs(k);return a?`<circle class="hl" cx="${a.x}" cy="${a.y}" r="16" pointer-events="none"/>`:''}).join('');
+ renderSchematic()}
+function pt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return{x:q.x,y:q.y}}
+function recalc(){solve();dirty=true;renderStatus();if(typeof onSim==='function')onSim()}
+function select(s){sel=s;dirty=true;renderInsp()}
+svg.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;
+ if(activeTool==='pan'){
+  drag={kind:'pan',sx:e.clientX,sy:e.clientY,vx:viewport.x,vy:viewport.y};
+  svg.classList.add('panning');e.preventDefault();return
+ }
+ const p=pt(e),tEl=e.target.closest('[data-t]');
+ if(tEl){drag={kind:'wire',from:tEl.dataset.t,moved:false,sx:e.clientX,sy:e.clientY};tmpLine=null;e.preventDefault();return}
+ const sEl=e.target.closest('[data-slider]');
+ if(sEl){const it=byId(+sEl.dataset.slider);select({k:'i',id:it.id});drag={kind:'slider',it};e.preventDefault();return}
+ const iEl=e.target.closest('[data-id]');
+ if(iEl){const it=byId(+iEl.dataset.id);select({k:'i',id:it.id});items=items.filter(i=>i!==it).concat(it);drag={kind:'move',it,dx:p.x-it.x,dy:p.y-it.y,moved:false,sx:e.clientX,sy:e.clientY};e.preventDefault();return}
+ const wEl=e.target.closest('[data-w]');
+ if(wEl){select({k:'w',id:+wEl.dataset.w});return}
+ pending=null;select(null)});
+window.addEventListener('pointermove',e=>{if(!drag)return;
+ if(drag.kind==='pan'){
+  const rect=svg.getBoundingClientRect();
+  setViewport(drag.vx-(e.clientX-drag.sx)*VIEW.w/rect.width,drag.vy-(e.clientY-drag.sy)*VIEW.h/rect.height);
+  return
+ }
+ const p=pt(e);
+ if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>4)drag.moved=true;
+ if(drag.kind==='move'&&drag.moved){const sp=T[drag.it.type];drag.it.x=Math.max(0,Math.min(WORLD.w-sp.w,p.x-drag.dx));drag.it.y=Math.max(0,Math.min(WORLD.h-sp.h,p.y-drag.dy));dirty=true}
+ else if(drag.kind==='slider'){const it=drag.it;it.pos=Math.max(0,Math.min(100,Math.round((p.x-it.x-20)/2.3)));recalc();renderInsp(true)}
+ else if(drag.kind==='wire'&&drag.moved){tmpLine={from:drag.from,to:p};dirty=true}});
+window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;tmpLine=null;dirty=true;
+ if(d.kind==='pan'){svg.classList.remove('panning');return}
+ if(d.kind==='move'){if(!d.moved&&d.it.type==='sw'){d.it.closed=!d.it.closed;recalc();renderInsp()}else if(d.moved)recalc()}
+ else if(d.kind==='wire'){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('[data-t]');
+  if(d.moved){if(t&&t.dataset.t!==d.from){addWire(d.from,t.dataset.t);pending=null;recalc();onWired()}}
+  else{if(pending&&pending!==d.from){addWire(pending,d.from);pending=null;recalc();onWired()}else pending=pending===d.from?null:d.from}}});
+window.addEventListener('pointercancel',()=>{if(drag&&drag.kind==='pan')svg.classList.remove('panning');drag=null;tmpLine=null});
+svg.addEventListener('contextmenu',e=>{const el=e.target.closest('[data-id]');if(!el)return;e.preventDefault();const it=byId(+el.dataset.id);if(!it)return;select({k:'i',id:it.id});showDeviceMenu(it,e.clientX,e.clientY)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){pending=null;closeDeviceMenu();dirty=true}if((e.key==='Delete'||e.key==='Backspace')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){delSel();e.preventDefault()}});
+function delSel(){if(!sel)return;closeDeviceMenu();if(sel.k==='w')wires=wires.filter(w=>w.id!==sel.id);else{const k=sel.id+':';wires=wires.filter(w=>!w.a.startsWith(k)&&!w.b.startsWith(k));items=items.filter(i=>i.id!==sel.id)}sel=null;recalc();renderInsp()}
+function onWired(){if(typeof syncQueue==='function')syncQueue()}
+function tick(){let ch=dirty;dirty=false;
+ items.forEach(it=>{const r=sim.res[it.id];
+  if(it.type==='amm'||it.type==='vol'){const tg=r&&r.rg>=0?Math.max(-.08,Math.min(1.06,r.v/r.max)):0,d=tg-(it.nf||0);if(Math.abs(d)>4e-4){it.nf=(it.nf||0)+d*.18;ch=true}else if(it.nf!==tg){it.nf=tg;ch=true}}
+  if(it.type==='compass'){const B=fieldAt(it.x+30,it.y+30),tg=Math.atan2(B.y,B.x);let d=tg-it.ang;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>2e-3){it.ang+=d*.15;ch=true}else if(it.ang!==tg){it.ang=tg;ch=true}}
+  if(it.type==='kit'){const tg=r?38*Math.tanh(1.1*r.I*(it.flip?-1:1)):0,d=tg-(it.dy||0);if(Math.abs(d)>.05){it.dy=(it.dy||0)+d*.15;ch=true}else if(it.dy!==tg){it.dy=tg;ch=true}}
+  if(it.type==='railMotor'){const state=railMotorState(it);if(state){const next=Math.max(120,Math.min(390,(it.pos||310)+state.dir*1.1));if(next!==it.pos){it.pos=next;ch=true}}}
+  if(it.type==='bar'){const interaction=barInteraction(it);if(interaction){const target=interaction.attract?10:180,move=interaction.attract?interaction.gap>target:interaction.gap<target;if(move){it.x+=interaction.dir*1.2;ch=true}}}
+  if(it.type==='eCore'){const interaction=coreInteraction(it),magnet=items.find(m=>m.type==='uMag');if(interaction&&magnet){const target=magnet.y+(interaction.attract?30:48),d=target-it.y;if(Math.abs(d)>.8){it.y+=Math.sign(d)*.8;ch=true}}}});
+ if(ch)render();requestAnimationFrame(tick)}
+function renderStatus(){const w=sim.warn;$('#status').innerHTML=(pending?'<span class="chip">Đang nối dây: bấm vào đầu nối thứ hai (Esc để huỷ)</span>':'')+(w.length?w.map(x=>`<span class="chip ${x.c}">${x.t}</span>`).join(''):(items.length?'<span class="chip ok">Không có cảnh báo</span>':''))}
+let RB1=8,RB2=12;
+function mk(c,o={}){const s={};s.p1=c.add('pin',40,590);s.p2=c.add('pin',230,590);s.sw=c.add('sw',430,596,{tag:'K'});
+ if(o.A)s.A=c.add('amm',o.A[0],o.A[1],{tag:o.At||'A'});if(o.V)s.V=c.add('vol',o.V[0],o.V[1],{tag:'V'});return s}
+function pw(c,s){c.wire(s.p1,'r',s.p2,'l',`Nối tiếp hai pin ${f(CUSTOM_PARAMS.voltage,1)} V mỗi pin: tổng ${f(totalVoltage(),1)} V`);c.wire(s.p2,'r',s.sw,'a','Cực (+) bộ pin → chốt trái công tắc K')}
+function single(c,tag,R){const s=mk(c,{A:[560,440],V:[800,350]}),D=c.add('bulb',800,590,{tag,R});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p1','Công tắc K → chốt dương của ampe kế (chọn thang phù hợp)');c.wire(s.A,'n',D,'a','Chốt (−) ampe kế → một đầu đèn');
+ c.wire(D,'b',s.p1,'l','Đầu kia của đèn → cực (−) bộ pin (mạch kín)');c.wire(s.V,'p1',D,'a','Chốt dương vôn kế (chọn thang phù hợp) → đầu đèn phía dương');c.wire(s.V,'n',D,'b','Chốt (−) vôn kế → đầu còn lại của đèn')}
+function serial(c){const s=mk(c,{A:[560,440],V:[800,350]}),D1=c.add('bulb',780,590,{tag:'Đ1',R:RB1}),D2=c.add('bulb',930,590,{tag:'Đ2',R:RB2});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p1','Công tắc K → chốt dương ampe kế (chọn thang phù hợp)');c.wire(s.A,'n',D1,'a','Ampe kế → đèn Đ1');c.wire(D1,'b',D2,'a','Đ1 → Đ2 (nối tiếp, chung một dòng điện)');
+ c.wire(D2,'b',s.p1,'l','Đ2 → cực (−) bộ pin');c.wire(s.V,'p1',D1,'a','Vôn kế (chốt dương, chọn thang phù hợp) → đầu vào của Đ1');c.wire(s.V,'n',D2,'b','Vôn kế (−) → đầu ra của Đ2: đo hiệu điện thế cả hai đèn')}
+function parallel(c){const s=mk(c,{A:[560,440],V:[900,250]}),D1=c.add('bulb',800,520,{tag:'Đ1',R:RB1}),D2=c.add('bulb',800,625,{tag:'Đ2',R:RB2});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p1','Công tắc K → chốt dương ampe kế (đo dòng mạch chính, chọn thang phù hợp)');c.wire(s.A,'n',D1,'a','Ampe kế → đầu vào Đ1');c.wire(s.A,'n',D2,'a','Ampe kế → đầu vào Đ2 (hai đèn song song)');
+ c.wire(D1,'b',s.p1,'l','Đầu ra Đ1 → cực (−) bộ pin');c.wire(D2,'b',s.p1,'l','Đầu ra Đ2 → cực (−) bộ pin');c.wire(s.V,'p1',D1,'a','Vôn kế (chốt dương, chọn thang phù hợp) → đầu vào đèn');c.wire(s.V,'n',D1,'b','Vôn kế (−) → đầu ra đèn')}
+function kirch(c){const s=mk(c,{A:[560,430]}),A1=c.add('amm',790,290,{tag:'A1'}),A2=c.add('amm',790,500,{tag:'A2'}),D1=c.add('bulb',980,330,{tag:'Đ1',R:RB1}),D2=c.add('bulb',980,560,{tag:'Đ2',R:RB2});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p1','Công tắc K → ampe kế A (đo dòng mạch chính I)');c.wire(s.A,'n',A1,'p1','Ampe kế A → ampe kế A1 (nhánh 1)');c.wire(s.A,'n',A2,'p1','Ampe kế A → ampe kế A2 (nhánh 2)');
+ c.wire(A1,'n',D1,'a','A1 → Đ1');c.wire(A2,'n',D2,'a','A2 → Đ2');c.wire(D1,'b',s.p1,'l','Đ1 → cực (−) bộ pin');c.wire(D2,'b',s.p1,'l','Đ2 → cực (−) bộ pin')}
+function wireExp(c){const s=mk(c,{A:[500,430],V:[760,250]}),W=c.add('dayR',720,470,{tag:'Dây'});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p1','Công tắc K → chốt dương ampe kế (chọn thang phù hợp)');c.wire(s.A,'n',W,'a','Ampe kế → đầu A của dây điện trở');c.wire(W,'c',s.p1,'l','Con chạy C → cực (−) bộ pin (đoạn AC có dòng điện chạy qua)');
+ c.wire(s.V,'p1',W,'a','Vôn kế (chốt dương, chọn thang phù hợp) → đầu A');c.wire(s.V,'n',W,'c','Vôn kế (−) → con chạy C: đo hiệu điện thế trên đoạn AC')}
+function coilExp(c){const s=mk(c),co=c.add('coil',520,430);pw(c,s);c.add('compass',455,443,{tag:'L1'});c.add('bar',770,438,{tag:'Nam châm',flip:true});
+ c.wire(s.sw,'b',co,'a','Công tắc K → đầu A của cuộn dây');c.wire(co,'b',s.p1,'l','Đầu B của cuộn dây → cực (−) bộ pin')}
+function coreExp(c){const s=mk(c,{A:[370,400]});c.add('uMag',560,340,{tag:'Nam châm U'});const core=c.add('eCore',620,373,{tag:'Cuộn lõi sắt',turns:CUSTOM_PARAMS.turns});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p2','Công tắc K → chốt thang cao ampe kế');c.wire(s.A,'n',core,'a','Ampe kế → đầu A của cuộn dây quấn lõi sắt');c.wire(core,'b',s.p1,'l','Đầu B cuộn dây → cực âm bộ pin')}
+function kitExp(c){const s=mk(c,{A:[500,400]}),k=c.add('kit',640,330),guard=c.add('res',850,560,{tag:'R bảo vệ',R:5});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p2','Công tắc K → chốt thang cao của ampe kế');c.wire(s.A,'n',k,'a','Chốt (−) ampe kế → đầu A của dây dẫn');c.wire(k,'b',guard,'a','Đầu B dây dẫn → điện trở bảo vệ');c.wire(guard,'b',s.p1,'l','Điện trở bảo vệ → cực (−) bộ pin')}
+function railMotorBench(c){mk(c,{A:[370,380]});c.add('railMotor',560,340,{tag:'Thanh sắt'})}
+function railMotorExp(c){const s=mk(c,{A:[370,380]}),m=c.add('railMotor',560,340,{tag:'Thanh sắt'});pw(c,s);
+ c.wire(s.sw,'b',s.A,'p2','Công tắc K → chốt 10 A của ampe kế');c.wire(s.A,'n',m,'a','Ampe kế → đầu A của ray nhôm phía trên');
+ c.wire(m,'b',s.p1,'l','Đầu B của ray phía dưới → cực (−) bộ pin')}
+function place(c,list){const s=mk(c,{A:[560,440],V:[800,350]});list(c)}
+const rd=tag=>{const it=byTag(tag);return it?sim.res[it.id]:null};
+const rnd=(x,d)=>Math.round(x*10**d)/10**d;
+function chk(...ms){for(const m of ms){if(!m||m.rg==null||m.rg<0)return 'Dụng cụ đo chưa được nối vào mạch (dùng nút "Nối dây").';if(m.v<-.004)return 'Có dụng cụ đo bị ngược cực.';if(m.over)return `Dụng cụ đo quá thang đang chọn: số đo ${f(Math.abs(m.v),m.unit==='A'?2:1)} ${m.unit} vượt thang ${f(m.max,m.unit==='A'?0:0)} ${m.unit}. Chọn chốt thang cao hơn.`}
+ const a=ms.find(m=>m.unit==='A');if(a&&Math.abs(a.v)<.004)return 'Chưa có dòng điện: hãy đóng công tắc K (bấm vào công tắc).';return null}
+const recR=(label,key,Ut,It)=>()=>{const u=rd(Ut),i=rd(It),e=chk(u,i);if(e)return{err:e};const U=rnd(u.v,2),I=rnd(i.v,3),R=U/I;return{cells:[label,f(U,2),f(I,3),f(R,2)],S:{[key]:R}}};
+const CONC=(ok,html)=>({ok,html});
+const EXPS=[
+{name:'Điện trở tương đương – nối tiếp',source:'Đề 1',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng công thức tính điện trở tương đương khi mắc nối tiếp các điện trở. Gợi ý: Trước tiên xác định giá trị từng điện trở, ví dụ bóng đèn.',analysis:['Đo riêng từng điện trở bằng R = U/I: ampe kế mắc nối tiếp, vôn kế mắc song song với phần tử.','Mắc hai điện trở nối tiếp, đo U toàn đoạn và I; tính R_tđ đo = U/I.','So sánh R_tđ đo với R₁ + R₂; giữ nguyên cấu hình và nguồn khi đo.'],knowledge:['Định luật Ôm: R = U/I.','Mạch nối tiếp có cùng cường độ dòng điện; điện trở tương đương là R₁ + R₂.','Ampe kế mắc nối tiếp, vôn kế mắc song song; chọn chốt/thang đo phù hợp.'],goal:'Kiểm chứng công thức R_tđ = R₁ + R₂ của đoạn mạch nối tiếp. Trước hết đo R của từng bóng đèn bằng R = U/I.',cols:['Phép đo','U (V)','I (A)','R = U/I (Ω)'],sample:3,
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc K, ampe kế, vôn kế, bóng đèn Đ1, Đ2 và dây nối. Chỉnh điện áp mỗi pin ở mục Thông số thí nghiệm; các pin nối tiếp sẽ cộng điện áp.',build:c=>place(c,c=>{c.add('bulb',800,590,{tag:'Đ1',R:RB1});c.add('bulb',940,590,{tag:'Đ2',R:RB2})})},
+ {t:'Đo R₁ của đèn Đ1',d:'Mắc ampe kế nối tiếp, vôn kế song song với đèn. Đóng K, đọc U và I rồi bấm "Ghi số liệu".',build:c=>single(c,'Đ1',RB1),rec:recR('R₁ (đèn Đ1)','R1','V','A')},
+ {t:'Đo R₂ của đèn Đ2',d:'Thay Đ1 bằng Đ2, làm tương tự.',build:c=>single(c,'Đ2',RB2),rec:recR('R₂ (đèn Đ2)','R2','V','A')},
+ {t:'Mắc Đ1 nối tiếp Đ2',d:'Mắc hai đèn nối tiếp, vôn kế đo cả hai đèn. Đóng K, ghi U, I rồi tính R_tđ = U/I.',build:serial,rec:recR('R_tđ (Đ1 nt Đ2)','Rs','V','A')},
+ {t:'Kết luận',d:'So sánh R_tđ đo được với R₁ + R₂.'}],
+ verdict:S=>{if(S.R1==null||S.R2==null||S.Rs==null)return null;const sum=S.R1+S.R2,d=Math.abs(S.Rs-sum)/sum*100;return CONC(d<5,`R₁ + R₂ = ${f(S.R1)} + ${f(S.R2)} = <b>${f(sum)} Ω</b><br>R_tđ (đo) = <b>${f(S.Rs)} Ω</b> · lệch ${f(d,1)} %<br>${d<5?'Trong sai số cho phép nên <b>R_tđ = R₁ + R₂</b> được kiểm chứng.':'Lệch hơi lớn, hãy đo lại cẩn thận.'}`)}},
+{name:'Điện trở tương đương – song song',source:'Đề 2',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng công thức tính điện trở tương đương khi mắc song song các điện trở. Gợi ý: Trước tiên xác định giá trị từng điện trở, ví dụ bóng đèn.',analysis:['Đo riêng R₁ và R₂ từ U/I trước khi ghép mạch.','Mắc các điện trở vào cùng hai nút; đo U hai đầu cụm song song và I tổng mạch.','Tính R_tđ = U/I, so sánh với R₁R₂/(R₁ + R₂); kiểm tra U₁ = U₂ và I = I₁ + I₂.'],knowledge:['Mạch song song có cùng hiệu điện thế trên mỗi nhánh.','1/R_tđ = 1/R₁ + 1/R₂; với hai nhánh, R_tđ = R₁R₂/(R₁ + R₂).','Ampe kế đo dòng tổng phải mắc ở nhánh chính; vôn kế mắc song song với cụm tải.'],goal:'Kiểm chứng 1/R_tđ = 1/R₁ + 1/R₂ của đoạn mạch song song.',cols:['Phép đo','U (V)','I (A)','R = U/I (Ω)'],sample:3,
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Giống bài nối tiếp: nguồn pin, công tắc, ampe kế, vôn kế, đèn Đ1, Đ2.',build:c=>place(c,c=>{c.add('bulb',800,590,{tag:'Đ1',R:RB1});c.add('bulb',940,590,{tag:'Đ2',R:RB2})})},
+ {t:'Đo R₁ của đèn Đ1',d:'Đóng K, ghi U, I của đèn Đ1.',build:c=>single(c,'Đ1',RB1),rec:recR('R₁ (đèn Đ1)','R1','V','A')},
+ {t:'Đo R₂ của đèn Đ2',d:'Thay bằng đèn Đ2, ghi U, I.',build:c=>single(c,'Đ2',RB2),rec:recR('R₂ (đèn Đ2)','R2','V','A')},
+ {t:'Mắc Đ1 song song Đ2',d:'Ampe kế ở mạch chính, vôn kế song song hai đèn. Đóng K, ghi U và I rồi tính R_tđ = U/I.',build:parallel,rec:recR('R_tđ (Đ1 // Đ2)','Rp','V','A')},
+ {t:'Kết luận',d:'So sánh R_tđ đo được với R₁R₂/(R₁+R₂).'}],
+ verdict:S=>{if(S.R1==null||S.R2==null||S.Rp==null)return null;const th=S.R1*S.R2/(S.R1+S.R2),d=Math.abs(S.Rp-th)/th*100;return CONC(d<5,`1/R₁ + 1/R₂ = 1/${f(S.R1)} + 1/${f(S.R2)} ⇒ R_tđ (tính) = <b>${f(th)} Ω</b><br>R_tđ (đo) = <b>${f(S.Rp)} Ω</b> · lệch ${f(d,1)} %<br>${d<5?'Trong sai số cho phép nên <b>1/R_tđ = 1/R₁ + 1/R₂</b> được kiểm chứng. Lưu ý R_tđ nhỏ hơn cả R₁ và R₂.':'Lệch hơi lớn, hãy đo lại cẩn thận.'}`)}},
+{name:'Định luật Kirchhoff I (định luật nút)',source:'Đề 3',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng định luật Kirchhoff I (định luật nút): I = I₁ + I₂.',analysis:['Tạo một nút chia thành hai nhánh tải.','Đặt ampe kế A ở mạch chính; A₁, A₂ lần lượt nối tiếp với tải từng nhánh.','Đo đồng thời I, I₁, I₂ trong cùng điều kiện rồi đối chiếu I với I₁ + I₂.'],knowledge:['Định luật nút Kirchhoff: tổng dòng điện đi vào nút bằng tổng dòng điện đi ra; ở mạch này I = I₁ + I₂.','Ampe kế luôn mắc nối tiếp với phần dòng điện cần đo.','Các nhánh song song có cùng hiệu điện thế; sai khác nhỏ có thể do độ phân giải/làm tròn.'],goal:'Kiểm chứng I = I₁ + I₂: dòng điện mạch chính bằng tổng dòng điện hai nhánh.',cols:['I (A)','I₁ (A)','I₂ (A)','I₁ + I₂ (A)'],sample:1,
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc, 3 ampe kế (A, A₁, A₂), 2 bóng đèn Đ1, Đ2.',build:c=>{const s=mk(c,{A:[560,430]});c.add('amm',790,290,{tag:'A1'});c.add('amm',790,500,{tag:'A2'});c.add('bulb',980,330,{tag:'Đ1',R:RB1});c.add('bulb',980,560,{tag:'Đ2',R:RB2})}},
+ {t:'Mắc mạch rẽ nhánh',d:'Ampe kế A ở mạch chính, A₁ nối tiếp Đ1, A₂ nối tiếp Đ2 (hai nhánh song song). Đóng K rồi ghi I, I₁, I₂.',build:kirch,rec:()=>{const a=rd('A'),a1=rd('A1'),a2=rd('A2'),e=chk(a,a1,a2);if(e)return{err:e};const I=rnd(a.v,3),i1=rnd(a1.v,3),i2=rnd(a2.v,3);return{cells:[f(I,3),f(i1,3),f(i2,3),f(i1+i2,3)],S:{I,i1,i2}}}},
+ {t:'Kết luận',d:'So sánh I với I₁ + I₂.'}],
+ verdict:S=>{if(S.I==null)return null;const d=Math.abs(S.I-S.i1-S.i2);return CONC(d<.011,`I = <b>${f(S.I,3)} A</b>; I₁ + I₂ = ${f(S.i1,3)} + ${f(S.i2,3)} = <b>${f(S.i1+S.i2,3)} A</b><br>Chênh lệch ${f(d,3)} A (do làm tròn khi đọc). Vậy <b>I = I₁ + I₂</b> được kiểm chứng.`)}},
+{name:'Hiệu điện thế mạch nối tiếp',source:'Đề 4',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng công thức hiệu điện thế trong đoạn mạch nối tiếp: V = V₁ + V₂.',analysis:['Mắc hai điện trở nối tiếp và giữ nguyên mạch trong suốt các phép đo.','Dùng vôn kế đo lần lượt điện áp trên phần tử thứ nhất, phần tử thứ hai và toàn đoạn mạch.','So sánh V với V₁ + V₂; đặt vôn kế song song vào đúng hai điểm cần đo.'],knowledge:['Định luật Kirchhoff II cho đoạn mạch nối tiếp: tổng hiệu điện thế trên các phần tử bằng hiệu điện thế toàn đoạn.','Vôn kế mắc song song; cực dương đặt về phía điện thế cao hơn.','Đo các đại lượng trong cùng cấu hình và cùng nguồn để kết quả so sánh có ý nghĩa.'],goal:'Kiểm chứng U = U₁ + U₂ trong đoạn mạch nối tiếp. Dùng một vôn kế, lần lượt đo trên Đ1, trên Đ2 và trên cả hai đèn.',cols:['Phép đo','U (V)'],sample:1,
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc, vôn kế, đèn Đ1, Đ2.',build:c=>{const s=mk(c,{V:[800,350]});c.add('bulb',780,590,{tag:'Đ1',R:RB1});c.add('bulb',930,590,{tag:'Đ2',R:RB2})}},
+ {t:'Đo U₁ trên đèn Đ1',d:'Mắc Đ1 nối tiếp Đ2; vôn kế song song với Đ1. Đóng K, ghi U₁.',build:c=>vser(c,'1'),rec:()=>vrec('U₁ (trên Đ1)','U1')},
+ {t:'Đo U₂ trên đèn Đ2',d:'Chuyển vôn kế sang song song với Đ2. Ghi U₂.',build:c=>vser(c,'2'),rec:()=>vrec('U₂ (trên Đ2)','U2')},
+ {t:'Đo U trên cả hai đèn',d:'Vôn kế mắc vào hai đầu cả đoạn mạch Đ1 nt Đ2. Ghi U.',build:c=>vser(c,'12'),rec:()=>vrec('U (cả hai đèn)','U')},
+ {t:'Kết luận',d:'So sánh U với U₁ + U₂.'}],
+ verdict:S=>{if(S.U1==null||S.U2==null||S.U==null)return null;const d=Math.abs(S.U-S.U1-S.U2);return CONC(d<.06,`U₁ + U₂ = ${f(S.U1)} + ${f(S.U2)} = <b>${f(S.U1+S.U2)} V</b>; U = <b>${f(S.U)} V</b><br>Chênh lệch ${f(d)} V. Vậy <b>U = U₁ + U₂</b> được kiểm chứng.`)}},
+{name:'Điện trở phụ thuộc chiều dài dây',source:'Đề 5',prompt:'Thiết lập và tiến hành thí nghiệm khảo sát sự phụ thuộc của điện trở vào chiều dài dây dẫn.',analysis:['Dùng cùng một dây để giữ vật liệu và tiết diện không đổi; thay đổi chiều dài đoạn AC.','Ở mỗi chiều dài, đo U và I rồi tính R = U/I; ghi nhiều cặp số liệu.','So sánh R/L hoặc vẽ đồ thị R theo L; kiểm tra tỉ lệ thuận trong giới hạn sai số.'],knowledge:['R = ρL/S: khi vật liệu (ρ) và tiết diện (S) không đổi, R tỉ lệ thuận với L.','Định luật Ôm giúp suy ra điện trở thực nghiệm: R = U/I.','Ampe kế mắc nối tiếp với đoạn dây đang khảo sát, vôn kế mắc song song đoạn AC.'],goal:'Khảo sát R theo chiều dài L của dây dẫn: kéo con chạy C để đổi L = AC, đo U và I rồi tính R = U/I.',cols:['L (cm)','U (V)','I (A)','R = U/I (Ω)','R/L (Ω/cm)'],sample:1,
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc, ampe kế, vôn kế, dây điện trở dài 100 cm có con chạy C và thước chia cm.',build:c=>{mk(c,{A:[500,430],V:[760,250]});c.add('dayR',720,470,{tag:'Dây'})}},
+ {t:'Mắc mạch',d:'Dòng điện chạy qua đoạn AC; vôn kế đo hiệu điện thế giữa A và C.',build:wireExp},
+ {t:'Đo với nhiều chiều dài',d:'Đóng K. Kéo con chạy (hoặc dùng nút bên dưới) đến L = 20, 40, 60, 80, 100 cm. Với mỗi vị trí bấm "Ghi số liệu". Nên mở K khi không đo.',build:null,
+  rec:()=>{const W=byTag('Dây'),u=rd('V'),i=rd('A'),e=chk(u,i);if(!W)return{err:'Chưa có dây điện trở.'};if(W.pos<5)return{err:'Hãy kéo con chạy tới L ≥ 10 cm.'};if(e)return{err:e};const U=rnd(u.v,2),I=rnd(i.v,3),R=U/I;return{cells:[W.pos,f(U,2),f(I,3),f(R,2),f(R/W.pos,3)],key:W.pos,pt:[W.pos,R]}},
+  acts:[20,40,60,80,100].map(L=>({label:'L = '+L,fn:()=>{const W=byTag('Dây');if(W){W.pos=L;recalc();renderInsp()}}}))},
+ {t:'Kết luận',d:'Xem đồ thị R theo L.'}],
+ verdict:(S,rows,X)=>{const p=X.pts;if(p.length<3)return null;const rs=p.map(a=>a[1]/a[0]),m=rs.reduce((a,b)=>a+b)/rs.length,sp=(Math.max(...rs)-Math.min(...rs))/m;
+  const mx=Math.max(...p.map(a=>a[0]))*1.05,my=Math.max(...p.map(a=>a[1]))*1.1;
+  const ch=`<svg viewBox="0 0 220 130" width="100%" style="max-width:300px;display:block;margin:8px 0"><line x1="30" y1="110" x2="210" y2="110" stroke="currentColor"/><line x1="30" y1="110" x2="30" y2="8" stroke="currentColor"/><line x1="30" y1="110" x2="210" y2="${110-m*mx/my*100}" stroke="var(--accent)" stroke-dasharray="4 3"/>${p.map(a=>`<circle cx="${30+a[0]/mx*180}" cy="${110-a[1]/my*100}" r="3.5" fill="var(--accent)"/>`).join('')}<text x="120" y="126" text-anchor="middle" font-size="9" fill="currentColor">L (cm)</text><text x="4" y="14" font-size="9" fill="currentColor">R (Ω)</text></svg>`;
+  return CONC(sp<.08,`R/L gần như không đổi (≈ <b>${f(m,3)} Ω/cm</b>), các điểm nằm trên đường thẳng qua gốc toạ độ.${ch}Vậy <b>điện trở của dây dẫn tỉ lệ thuận với chiều dài</b> (R = ρ·L/S).`)}},
+{name:'Cực từ của cuộn dây – quy tắc nắm tay phải',source:'Đề 1 và Đề 3',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng quy tắc bàn tay phải để xác định cực từ của cuộn dây khi có dòng điện một chiều đi qua.',analysis:['Nối nguồn một chiều, công tắc và cuộn dây thành mạch kín; đặt la bàn gần hai đầu cuộn.','Đóng công tắc, dùng chiều dòng điện quy ước để dự đoán cực Bắc theo quy tắc nắm tay phải.','Đối chiếu với hướng kim la bàn; đảo chiều dòng điện và kiểm tra hai cực có đổi chỗ không.'],knowledge:['Dòng điện một chiều tạo từ trường quanh dây và trong lòng cuộn dây.','Quy tắc nắm tay phải: bốn ngón theo chiều dòng điện qua các vòng; ngón cái chỉ chiều từ trường trong lòng cuộn và phía cực Bắc.','Đường sức từ đi ra ở cực Bắc, đi vào ở cực Nam; đầu Bắc của la bàn chỉ theo chiều từ trường.'],goal:'Kiểm chứng: nắm bàn tay phải sao cho bốn ngón theo chiều dòng điện qua các vòng dây thì ngón cái chỉ đầu có đường sức đi ra (cực Bắc). Dùng la bàn để xác định cực.',cols:['Chiều dòng điện','Cực Bắc theo la bàn','Cực Bắc theo quy tắc','Khớp'],sample:1,
+ rule:'<b>Quy tắc nắm tay phải:</b> bàn tay phải nắm lại, bốn ngón chỉ chiều dòng điện chạy qua các vòng dây, ngón cái choãi ra chỉ chiều đường sức từ trong lòng cuộn dây, tức hướng về đầu cực Bắc. Trong hình, mặt trước các vòng dây đi xuống, nên khi dòng điện đi từ A sang B thì cực Bắc ở đầu B.',
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc, cuộn dây, 2 la bàn L1, L2 đặt gần hai đầu cuộn dây. Lúc chưa có dòng điện kim la bàn chỉ hướng Bắc (lên trên).',build:c=>{const s=mk(c);c.add('coil',520,430);c.add('compass',455,443,{tag:'L1'});c.add('compass',735,443,{tag:'L2'})}},
+ {t:'Mắc mạch và đóng K',d:'Nối pin, công tắc, cuộn dây thành mạch kín. Đóng K và quan sát hai kim la bàn: đầu đỏ của kim chỉ hướng ra xa cuộn dây ở đầu nào thì đó là cực Bắc. Bấm "Ghi số liệu".',build:coilExp,rec:()=>coilRec()},
+ {t:'Đảo chiều dòng điện',d:'Bấm "Đảo cực pin" (đổi chiều dòng điện). Kim la bàn đổi hướng, cực từ đổi chỗ. Bấm "Ghi số liệu" lần nữa.',build:null,rec:()=>coilRec(),acts:[{label:'Đảo cực pin',fn:()=>{items.filter(i=>i.type==='pin').forEach(p=>p.flip=!p.flip);recalc()}}]},
+ {t:'Kết luận',d:'Quy tắc nắm tay phải phù hợp với kết quả đo bằng la bàn.'}],
+ verdict:(S,rows)=>{const ds=new Set(rows.map(r=>r[0]));if(ds.size<2)return null;const ok=rows.every(r=>r[3]==='✓');return CONC(ok,`Cả hai chiều dòng điện, cực Bắc xác định bằng la bàn đều trùng với quy tắc nắm tay phải. Đổi chiều dòng điện thì cực từ đổi chỗ.`)}},
+{name:'Lực từ lên dây dẫn – quy tắc bàn tay',source:'Đề 2, Đề 4 và Đề 5',prompt:'Thiết lập và tiến hành thí nghiệm kiểm chứng quy tắc bàn tay phải để xác định phương lực tác dụng lên dây dẫn có dòng điện đặt trong từ trường.',analysis:['Đặt dây dẫn có dòng điện trong từ trường giữa hai cực nam châm; xác định chiều I và chiều B (N → S).','Dự đoán phương/chiều lực từ theo quy tắc bàn tay phải được nêu trong đề, sau đó quan sát dây dẫn lệch lên hay xuống.','Đảo riêng chiều I hoặc chiều B để kiểm tra lực có đổi chiều; ghi các trường hợp vào bảng.'],knowledge:['Lực từ tác dụng lên dây dẫn có dòng điện; phương của lực vuông góc với cả chiều dòng điện và chiều từ trường khi dây vuông góc B.','Độ lớn F = BIL sin θ; lực bằng 0 nếu I song song B và lớn nhất khi I vuông góc B.','Dùng quy tắc bàn tay phải theo yêu cầu đề để xác định chiều véc-tơ I × B; đảo I hoặc B làm F đổi chiều, đảo cả hai thì F giữ nguyên.'],goal:'Kiểm chứng chiều lực từ tác dụng lên dây dẫn có dòng điện đặt trong từ trường (dây dẫn nằm giữa hai cực nam châm chữ U).',cols:['Chiều I','Chiều B','F quan sát','F theo quy tắc','Khớp'],sample:1,
+ rule:'<b>Bàn tay phải:</b> bốn ngón chỉ chiều dòng điện I, khum về phía chiều từ trường B, ngón cái choãi ra chỉ chiều lực từ F (F = I·L×B). <br><b>Cách khác (bàn tay trái):</b> đường sức từ xuyên vào lòng bàn tay, bốn ngón chỉ chiều I, ngón cái choãi 90° chỉ chiều F. Hai cách cho cùng kết quả. B có chiều từ cực N sang cực S.',
+ steps:[
+ {t:'Chuẩn bị dụng cụ',d:'Nguồn pin, công tắc, ampe kế, nam châm chữ U với dây dẫn đặt giữa hai cực (hình vẽ là mặt cắt, dây dẫn vuông góc mặt giấy).',build:c=>{mk(c,{A:[500,400]});c.add('kit',640,330)}},
+ {t:'Mắc mạch và đóng K',d:'Dòng điện đi từ A đến B nghĩa là đi vào mặt giấy (⊗). Đóng K, quan sát dây dẫn bị đẩy lên hay xuống, rồi bấm "Ghi số liệu".',build:kitExp,rec:()=>kitRec()},
+ {t:'Đảo chiều dòng điện',d:'Bấm "Đảo cực pin". Giữ nguyên nam châm. Lực đổi chiều. Ghi số liệu.',build:null,rec:()=>kitRec(),acts:[{label:'Đảo cực pin',fn:()=>{items.filter(i=>i.type==='pin').forEach(p=>p.flip=!p.flip);recalc()}}]},
+ {t:'Đổi cực nam châm',d:'Bấm "Đổi cực nam châm". Giữ nguyên chiều dòng điện. Lực lại đổi chiều. Ghi số liệu.',build:null,rec:()=>kitRec(),acts:[{label:'Đổi cực nam châm',fn:()=>{const k=items.find(i=>i.type==='kit');if(k){k.flip=!k.flip;recalc()}}},{label:'Đảo cực pin',fn:()=>{items.filter(i=>i.type==='pin').forEach(p=>p.flip=!p.flip);recalc()}}]},
+ {t:'Kết luận',d:'Đảo chiều I hoặc đảo chiều B thì F đổi chiều; đảo cả hai thì F không đổi.'}],
+ verdict:(S,rows)=>{if(rows.length<3)return null;const ok=rows.every(r=>r[4]==='✓');return CONC(ok,`Chiều lực quan sát khớp quy tắc bàn tay ở cả ${rows.length} trường hợp. Đảo chiều I hoặc đảo chiều B thì F đổi chiều; đảo cả hai thì F giữ nguyên.`)}}
+];
+EXPS[5]={
+ name:'Cực từ của cuộn dây – nam châm có bánh xe',
+ source:'Đề 1 và Đề 3 (bổ sung mô hình nam châm di chuyển)',
+ prompt:'Nối pin, khóa K và cuộn dây; đưa nam châm thẳng có bánh xe lại gần cuộn dây. Xác định cực cuộn dây theo quy tắc nắm tay phải, dự đoán nam châm hút hay đẩy; đảo chiều dòng điện và kiểm tra lại.',
+ analysis:['Đóng K để có dòng điện qua cuộn dây, xác định chiều dòng điện quy ước từ A đến B.','Dùng quy tắc nắm tay phải để tìm cực Bắc/Nam ở hai đầu cuộn; quan sát màu N/S trên nam châm và đầu đang hướng về cuộn dây.','Đưa nam châm lại gần, quan sát bánh xe chuyển động. Đảo dòng bằng nút hoặc đổi chéo dây ở cuộn; cực cuộn đổi chỗ nên hút/đẩy cũng đổi.'],
+ knowledge:['Bốn ngón tay phải khum theo chiều dòng điện qua các vòng dây; ngón cái chỉ cực Bắc của cuộn dây. Khi đảo chiều dòng điện, hai cực từ đổi chỗ.','Hai cực cùng tên đẩy nhau; hai cực khác tên hút nhau.','“Vào Nam, ra Bắc” là cách nhớ chiều dòng điện ở đầu cuộn trong cách quấn/đấu dây đang xét; luôn kiểm tra hướng quấn và chiều dòng điện bằng quy tắc nắm tay phải.'],
+ goal:'Dùng la bàn và nam châm thanh có bánh xe để kiểm tra cực cuộn dây, rồi dự đoán và quan sát lực hút/đẩy.',
+ cols:['Chiều dòng điện','Cực Bắc theo la bàn','Cực Bắc theo quy tắc','Khớp','Nam châm'],sample:1,
+ rule:'<b>Quy tắc nắm tay phải:</b> nắm cuộn dây bằng bàn tay phải sao cho bốn ngón theo chiều dòng điện qua các vòng; ngón cái chỉ cực Bắc. Trong cách quấn mô phỏng này, khi dòng điện đi A → B thì đầu B là Bắc. <b>Vào Nam, ra Bắc</b> chỉ áp dụng đúng với cách quấn và đầu dây đã xác định. Khi nam châm tiến lại gần, cùng cực (N–N hoặc S–S) đẩy, khác cực (N–S) hút. Giảng viên có thể tự đấu dây trường hợp a, chọn một cực nam châm bất kỳ và yêu cầu người học giải thích dự đoán theo quy tắc này.',
+ steps:[
+  {t:'Chuẩn bị dụng cụ',d:'Nguồn gồm hai pin 9 V nối tiếp, khóa K, cuộn dây, la bàn và nam châm thẳng có bánh xe. Cực N/S của nam châm có thể đổi chiều; kéo nam châm để đặt gần đầu cuộn dây.',build:c=>{mk(c);c.add('coil',520,430);c.add('compass',455,443,{tag:'L1'});c.add('bar',770,438,{tag:'Nam châm',flip:true})}},
+  {t:'Nối mạch, đóng K và thử hút/đẩy',d:'Nối pin → K → cuộn dây; bấm K để đóng. Quan sát kim la bàn, cực N/S hiện ở đầu cuộn và nam châm có bánh xe. Kéo nam châm lại gần nếu cần rồi bấm “Ghi số liệu”. Cùng cực đẩy, khác cực hút.',build:coilExp,rec:()=>coilRec()},
+  {t:'Đảo chiều dòng điện',d:'Bấm “Đảo dòng điện” hoặc mở K, tháo hai dây ở cuộn rồi nối chéo lại. Cực N/S của cuộn đổi chỗ; nam châm có thể chuyển từ hút sang đẩy hoặc ngược lại. Ghi số liệu lần nữa.',build:null,rec:()=>coilRec(),acts:[{label:'Đảo dòng điện',fn:()=>{items.filter(i=>i.type==='pin').forEach(p=>p.flip=!p.flip);recalc()}}]},
+  {t:'Đổi cực nam châm và giải thích',d:'Bấm “Đổi chiều nam châm” để đổi N/S trên thanh rồi quan sát lại. Giảng viên có thể chọn bất kỳ cực nào hướng về cuộn, yêu cầu dự đoán trước và giải thích bằng quy tắc nắm tay phải.',build:null,rec:()=>coilRec(),acts:[{label:'Đổi chiều nam châm',fn:()=>{const b=items.find(i=>i.type==='bar');if(b)b.flip=!b.flip;recalc()}}]},
+  {t:'Kết luận',d:'Đổi chiều dòng điện làm cực cuộn đổi chỗ; cùng cực đẩy, khác cực hút. “Vào Nam, ra Bắc” cần gắn với cách quấn và hướng dòng cụ thể.'}],
+ verdict:(S,rows)=>{const ds=new Set(rows.map(r=>r[0]));if(ds.size<2)return null;const ok=rows.every(r=>r[3]==='✓');return CONC(ok,`Ở các chiều dòng điện đã ghi, la bàn khớp với quy tắc nắm tay phải. Khi đảo dòng, hai cực cuộn dây đổi chỗ; tương tác với nam châm đổi từ hút sang đẩy hoặc ngược lại.`)}
+};
+EXPS[6]={
+ name:'Lực từ làm thanh dẫn trượt trên ray',
+ source:'Đề 2, Đề 4 và Đề 5 (thanh dẫn mang dòng trong từ trường)',
+ prompt:'Đặt một thanh sắt dẫn điện nối hai ray nhôm trong khe của nam châm chữ U. Khi đóng khóa K, dòng điện chạy qua thanh; thanh trượt dọc ray về phía nam châm hoặc ra xa tùy chiều dòng điện và chiều từ trường.',
+ analysis:['Lắp hai ray nhôm song song, đặt thanh sắt dẫn điện bắc ngang hai ray trong vùng từ trường của nam châm chữ U. Nối pin, khóa K và ampe kế thành mạch kín qua thanh trượt.','Đóng K: dòng điện chạy qua thanh ngang. Vì thanh nằm trong từ trường, lực từ tác dụng dọc theo ray làm thanh dịch chuyển; ghi chiều I, chiều B và chiều chuyển động.','Đảo chiều dòng điện hoặc đổi cực nam châm để đảo chiều lực. Nếu đảo đồng thời cả I và B, chiều lực không đổi.'],
+ knowledge:['Lực từ lên đoạn dây dẫn mang dòng có độ lớn F = BIL sin θ; ở bố trí này thanh vuông góc với từ trường nên F ≈ BIL.','Chiều lực xác định bằng quy tắc bàn tay trái: các đường sức từ hướng vào lòng bàn tay, chiều từ cổ tay đến ngón tay là chiều dòng điện, ngón cái choãi ra chỉ chiều lực.','Thanh chuyển động không phải vì thanh sắt chưa từ hóa bị hút/đẩy bởi các cực nam châm. Lực xuất hiện do dòng điện trong thanh tương tác với từ trường; đảo I hoặc B làm đảo F.'],
+ goal:'Khảo sát lực từ lên thanh sắt dẫn điện trượt trên hai ray nhôm giữa hai cực nam châm chữ U; kiểm tra ảnh hưởng của chiều dòng điện và chiều từ trường.',
+ cols:['Chiều I qua thanh','Chiều B','Chiều lực F','Chuyển động của thanh'],sample:1,
+ rule:'<b>Quy tắc bàn tay trái:</b> đặt bàn tay trái sao cho đường sức từ hướng vào lòng bàn tay và chiều dòng điện đi từ cổ tay đến các ngón tay; ngón cái choãi ra chỉ chiều lực từ. Với thanh vuông góc từ trường, F = BIL. Đảo chiều dòng điện hoặc đổi cực nam châm thì lực đổi chiều; đảo cả hai thì lực giữ chiều cũ. Không giải thích chuyển động này bằng quy tắc cùng cực đẩy/khác cực hút: thanh sắt chỉ là thanh dẫn có dòng điện, còn lực dọc ray là lực từ tác dụng lên dòng điện.',
+ steps:[
+  {t:'Lắp đặt ray và nam châm chữ U',d:'Đặt hai ray nhôm song song, thanh sắt dẫn điện bắc ngang trên ray và nằm trong khe từ của nam châm chữ U. Mô hình đánh dấu chiều B vuông góc với mặt phẳng ray; thanh có thể trượt dọc ray.',build:railMotorBench},
+  {t:'Nối mạch qua thanh trượt',d:'Nối pin 9 V mỗi viên, khóa K, ampe kế và hai đầu ray để dòng điện đi qua thanh ngang. Dùng “Nối dây” từng bước hoặc “Nối tất cả”; chọn thang ampe kế 10 A. Để K mở khi hoàn tất lắp mạch.',build:railMotorExp},
+  {t:'Đóng K và quan sát lực từ',d:'Đóng K. Xem chiều dòng điện qua thanh, chiều B và mũi tên F; ghi lại thanh chạy về phía nam châm hay ra xa. Đây là lực từ lên dây dẫn mang dòng, không phải hút/đẩy do cực từ của thanh sắt.',build:null,rec:()=>railMotorRec()},
+  {t:'Đảo chiều dòng điện',d:'Bấm “Đảo dòng điện”. Chiều I qua thanh đổi, nên chiều F và hướng trượt đổi. Ampe kế vẫn đọc chiều dương nhờ đảo hai đầu đo đồng thời.',build:null,rec:()=>railMotorRec(),acts:[{label:'Đảo dòng điện',fn:reverseSource}]},
+  {t:'Đổi chiều từ trường',d:'Bấm “Đổi chiều từ trường” để đảo N/S của nam châm U. Với cùng chiều dòng điện, lực đổi hướng. Có thể đảo cả I lẫn B để kiểm tra rằng hai lần đảo sẽ giữ nguyên chiều lực.',build:null,rec:()=>railMotorRec(),acts:[{label:'Đổi chiều từ trường',fn:()=>{const m=items.find(i=>i.type==='railMotor');if(m)m.flip=!m.flip;recalc()}}]},
+  {t:'Kết luận',d:'Dùng quy tắc bàn tay trái để xác định chiều lực. Khi đóng mạch, thanh dẫn mang dòng trượt dọc hai ray; đảo I hoặc B thì lực đổi chiều, còn đảo đồng thời cả hai thì lực không đổi.'}],
+ verdict:(S,rows)=>{if(rows.length<2)return null;const ok=rows.every(r=>{const toward=(r[0]==='trên → dưới')===r[1].startsWith('⊙');return(r[2].startsWith('←')===toward)&&r[3]===r[2]});
+  return CONC(ok,`Đã ghi ${rows.length} trường hợp. ${ok?'Kết quả phù hợp với quy tắc bàn tay trái: đảo riêng I hoặc B làm F đổi chiều; đảo cả hai thì F giữ chiều.':'Có trường hợp chưa khớp giữa chiều I, B và F; hãy kiểm tra lại mạch hoặc quan sát mũi tên lực.'}`)}
+};
+function vser(c,which){const s=mk(c,{V:[800,350]}),D1=c.add('bulb',780,590,{tag:'Đ1',R:RB1}),D2=c.add('bulb',930,590,{tag:'Đ2',R:RB2});
+ c.wire(s.p1,'r',s.p2,'l',`Nối tiếp hai pin ${f(CUSTOM_PARAMS.voltage,1)} V mỗi pin: tổng ${f(totalVoltage(),1)} V`);c.wire(s.p2,'r',s.sw,'a','Cực (+) bộ pin → công tắc K');c.wire(s.sw,'b',D1,'a','Công tắc K → đèn Đ1');c.wire(D1,'b',D2,'a','Đ1 → Đ2 (nối tiếp)');c.wire(D2,'b',s.p1,'l','Đ2 → cực (−) bộ pin');
+ const a=which==='2'?[D2,'a']:[D1,'a'],b=which==='1'?[D1,'b']:[D2,'b'];
+ c.wire(s.V,'p1',a[0],a[1],'Vôn kế (chốt dương, chọn thang phù hợp) → đầu phía dương của đoạn cần đo');c.wire(s.V,'n',b[0],b[1],'Vôn kế (−) → đầu còn lại của đoạn cần đo')}
+function vrec(label,key){const u=rd('V'),e=chk(u);if(e)return{err:e};if(Math.abs(u.v)<.03)return{err:'Chưa có dòng điện: hãy đóng công tắc K.'};const U=rnd(u.v,2);return{cells:[label,f(U,2)],S:{[key]:U},key:label}}
+function coilObs(){const co=items.find(i=>i.type==='coil');if(!co)return null;const r=sim.res[co.id],cx=co.x+105,cy=co.y+42;let N=null;
+ items.filter(i=>i.type==='compass').forEach(c=>{const px=c.x+30,py=c.y+30,tx=cx-px,ty=cy-py,dot=Math.cos(c.ang)*tx+Math.sin(c.ang)*ty;if(dot<0){N=px<cx?'A':'B'}});
+ return{I:r?r.I:0,N}}
+function coilRec(){const o=coilObs();if(!o)return{err:'Chưa có cuộn dây.'};if(Math.abs(o.I)<.05)return{err:'Chưa có dòng điện: hãy nối mạch kín và đóng K.'};
+ const pred=o.I>0?'B':'A',bar=items.find(i=>i.type==='bar'),interaction=bar&&barInteraction(bar);
+ return{cells:[o.I>0?'A → B':'B → A',o.N?'Đầu '+o.N:'chưa rõ','Đầu '+pred,o.N===pred?'✓':'✗',interaction?(interaction.attract?'Hút':'Đẩy'):'đưa nam châm gần hơn'],key:o.I>0?'AB':'BA'}}
+function reverseSource(){
+ items.filter(i=>i.type==='pin').forEach(p=>p.flip=!p.flip);
+ items.filter(i=>i.type==='amm').forEach(m=>{
+  const p=m.id+':p2',n=m.id+':n',swap=key=>key===p?n:key===n?p:key;
+  wires.forEach(w=>{w.a=swap(w.a);w.b=swap(w.b)});
+  X.queue.forEach(q=>{q.a=swap(q.a);q.b=swap(q.b)})
+ });
+ recalc()
+}
+function coreRec(){const core=items.find(i=>i.type==='eCore'),u=items.find(i=>i.type==='uMag'),r=core&&sim.res[core.id],interaction=core&&coreInteraction(core);
+ if(!core||!u)return{err:'Chưa lắp nam châm chữ U và cuộn dây lõi sắt.'};
+ if(!r||Math.abs(r.I)<.05)return{err:'Chưa có dòng điện: hãy nối mạch kín và đóng K.'};
+ return{cells:[r.I>0?'A → B':'B → A',interaction.magnetTop,interaction.coreTop,interaction.attract?'Hút ↑':'Đẩy ↓','✓'],key:(r.I>0?'AB':'BA')+'_'+u.flip}}
+function railMotorRec(){const m=items.find(i=>i.type==='railMotor'),r=m&&sim.res[m.id],state=m&&railMotorState(m);
+ if(!m)return{err:'Chưa lắp thanh dẫn trượt và nam châm chữ U.'};
+ if(!r||Math.abs(r.I)<.05)return{err:'Chưa có dòng điện: hãy nối kín mạch và đóng khóa K.'};
+ const current=r.I>0?'trên → dưới':'dưới → trên',field=m.flip?'⊗ vào mặt giấy':'⊙ ra khỏi mặt giấy';
+ const force=state.toward?'← về phía nam châm':'→ ra xa nam châm';
+ return{cells:[current,field,force,force],key:(r.I>0?'down':'up')+'_'+m.flip}}
+function kitRec(){const k=items.find(i=>i.type==='kit');if(!k)return{err:'Chưa có nam châm.'};const r=sim.res[k.id];if(!r||Math.abs(r.I)<.1)return{err:'Chưa có dòng điện: hãy nối mạch kín và đóng K.'};
+ const bx=k.flip?-1:1,Id=r.I>0?1:-1,obs=(r.I*bx)>0?'xuống ↓':'lên ↑',pred=(-Id*bx)<0?'xuống ↓':'lên ↑';
+ return{cells:[Id>0?'A → B (vào ⊗)':'B → A (ra ⊙)',bx>0?'sang phải →':'sang trái ←',obs,pred,obs===pred?'✓':'✗'],key:Id+'_'+bx}}
+let mode='exp';
+const X={i:0,s:0,queue:[],rows:[],S:{},pts:[],msg:null};
+const main=$('#main'),insp=$('#insp');
+const ctx={add:(t,x,y,p)=>addItem(t,x,y,p),wire:(a,ka,b,kb,cap)=>{
+ const rangeFor=it=>it.type==='amm'?totalVoltage()>3?10:0.6:it.type==='vol'?totalVoltage()>3?30:3:null;
+ if(ka==='p1'&&rangeFor(a)>3)ka='p2';
+ if(kb==='p1'&&rangeFor(b)>3)kb='p2';
+ X.queue.push({a:a.id+':'+ka,b:b.id+':'+kb,cap})
+}};
+const qDone=q=>wires.some(w=>(w.a===q.a&&w.b===q.b)||(w.a===q.b&&w.b===q.a));
+function clearScene(){items=[];wires=[];sel=null;pending=null;X.queue=[]}
+function loadStep(n){X.s=n;X.msg=null;resetViewport();const st=EXPS[X.i].steps[n];if(st.build){clearScene();st.build(ctx)}syncQueue();recalc();renderMain();renderBenchDetails();renderInsp()}
+function pick(i){X.i=i;X.rows=[];X.S={};X.pts=[];loadStep(0)}
+function syncQueue(){const nx=X.queue.find(q=>!qDone(q));hintTerms=nx&&mode==='exp'?[nx.a,nx.b]:[];dirty=true;if(mode==='exp')renderMain()}
+function syncAppliedMeterRanges(){
+ const targetFor=it=>it.type==='amm'||it.type==='vol'?(totalVoltage()>3?'p2':'p1'):null;
+ const remap=key=>{
+  if(!key)return key;
+  const [id,terminal]=key.split(':');
+  const it=byId(+id),target=it&&targetFor(it);
+  return target&&(terminal==='p1'||terminal==='p2')?id+':'+target:key;
+ };
+ wires.forEach(w=>{w.a=remap(w.a);w.b=remap(w.b)});
+ X.queue.forEach(q=>{q.a=remap(q.a);q.b=remap(q.b)});
+ items.forEach(it=>{const target=targetFor(it);if(target)it.range=target==='p2'?1:0});
+}
+function applyParams(){
+ const inputs=Array.from(document.querySelectorAll('[data-param]'));
+ if(inputs.some(input=>!input.checkValidity()||!Number.isFinite(Number(input.value)))){
+  const invalid=inputs.find(input=>!input.checkValidity()||!Number.isFinite(Number(input.value)));
+  invalid.reportValidity();
+  return;
+ }
+ inputs.forEach(input=>{
+  const key=input.dataset.param;
+  const value=Number(input.value);
+  CUSTOM_PARAMS[key]=value;
+ });
+ RB1=CUSTOM_PARAMS.r1;
+ RB2=CUSTOM_PARAMS.r2;
+ R0=CUSTOM_PARAMS.wireR;
+ items.forEach(it=>{
+  if(it.type==='bulb'||it.type==='res'){
+   if(it.tag==='Đ1'||it.tag==='R1')it.R=RB1;
+   if(it.tag==='Đ2'||it.tag==='R2')it.R=RB2;
+  }
+  if(it.type==='coil'||it.type==='eCore')it.turns=CUSTOM_PARAMS.turns;
+  if(it.type==='dayR'&&CUSTOM_PARAMS.wireLength)it.pos=Math.max(0,Math.min(100,CUSTOM_PARAMS.wireLength));
+ });
+ syncAppliedMeterRanges();
+ recalc();
+ renderMain();
+ renderBenchDetails();
+ renderInsp();
+}
+function wireNext(){const nx=X.queue.find(q=>!qDone(q));if(nx){addWire(nx.a,nx.b);recalc();syncQueue()}}
+function wireAll(){X.queue.forEach(q=>addWire(q.a,q.b));recalc();syncQueue()}
+function parameterHTML(){
+ const i=X.i;
+ let fields='';
+ if(i<=3){
+  fields=`<div class="param-field"><label for="pVoltage">Điện áp mỗi pin (V)</label><input id="pVoltage" type="number" min="0.1" step="0.1" data-param="voltage" value="${CUSTOM_PARAMS.voltage}"></div>
+   <div class="param-field"><label for="pR1">Điện trở R₁ (Ω)</label><input id="pR1" type="number" min="0.1" step="0.1" data-param="r1" value="${CUSTOM_PARAMS.r1}"></div>
+   <div class="param-field"><label for="pR2">Điện trở R₂ (Ω)</label><input id="pR2" type="number" min="0.1" step="0.1" data-param="r2" value="${CUSTOM_PARAMS.r2}"></div>`;
+ }else if(i===4){
+  fields=`<div class="param-field"><label for="pVoltage">Điện áp mỗi pin (V)</label><input id="pVoltage" type="number" min="0.1" step="0.1" data-param="voltage" value="${CUSTOM_PARAMS.voltage}"></div>
+   <div class="param-field"><label for="pWireR">Điện trở dây (Ω/cm)</label><input id="pWireR" type="number" min="0.001" step="0.001" data-param="wireR" value="${CUSTOM_PARAMS.wireR}"></div>
+   <div class="param-field"><label for="pLength">Chiều dài L (cm)</label><input id="pLength" type="number" min="1" max="100" step="1" data-param="wireLength" value="${CUSTOM_PARAMS.wireLength}"></div>`;
+ }else if(i===5){
+  fields=`<div class="param-field"><label for="pVoltage">Điện áp mỗi pin (V)</label><input id="pVoltage" type="number" min="0.1" step="0.1" data-param="voltage" value="${CUSTOM_PARAMS.voltage}"></div>
+   <div class="param-field"><label for="pTurns">Số vòng cuộn dây</label><input id="pTurns" type="number" min="1" step="1" data-param="turns" value="${CUSTOM_PARAMS.turns}"></div>`;
+ }else{
+  fields=`<div class="param-field"><label for="pVoltage">Điện áp mỗi pin (V)</label><input id="pVoltage" type="number" min="0.1" step="0.1" data-param="voltage" value="${CUSTOM_PARAMS.voltage}"></div>
+   <div class="param-field"><label for="pField">Cường độ từ trường B (T)</label><input id="pField" type="number" min="0" step="0.1" data-param="field" value="${CUSTOM_PARAMS.field}"></div>
+   <div class="param-field"><label for="pLength">Chiều dài dây L (m)</label><input id="pLength" type="number" min="0.01" step="0.01" data-param="forceLength" value="${CUSTOM_PARAMS.forceLength}"></div>`;
+ }
+ let result='';
+ if(i===0||i===1||i===2||i===3){
+  const rs=i===1||i===2?CUSTOM_PARAMS.r1*CUSTOM_PARAMS.r2/(CUSTOM_PARAMS.r1+CUSTOM_PARAMS.r2):CUSTOM_PARAMS.r1+CUSTOM_PARAMS.r2;
+  result=i===1?`Rₜđ song song = R₁R₂/(R₁+R₂) = <b>${f(rs,2)} Ω</b>`:
+   i===2?`Dòng điện tổng I = U/R₁ + U/R₂ = <b>${f(totalVoltage()/CUSTOM_PARAMS.r1+totalVoltage()/CUSTOM_PARAMS.r2,3)} A</b>`:
+   i===3?`Tổng điện áp U = U₁ + U₂ = <b>${f(totalVoltage(),1)} V</b>`:
+   `Rₜđ nối tiếp = R₁ + R₂ = <b>${f(rs,2)} Ω</b>`;
+ }else if(i===4){
+  result=`Điện trở đoạn dây R = ρL = <b>${f(CUSTOM_PARAMS.wireR*CUSTOM_PARAMS.wireLength,3)} Ω</b>`;
+ }else if(i===5){
+  result=`Từ trường ước tính B ≈ μ₀NI/ℓ, I được tính theo mạch thực tế; <b>N = ${CUSTOM_PARAMS.turns}</b>`;
+ }else{
+  const I=totalVoltage()/(T.railMotor.R+0.3*Math.max(1,items.filter(it=>it.type==='pin').length)+0.05);
+  result=`Lực từ dự kiến F = BIL = <b>${f(CUSTOM_PARAMS.field*I*CUSTOM_PARAMS.forceLength,3)} N</b>`;
+ }
+ return `<h2>Thông số thí nghiệm</h2><div class="param-grid">${fields}</div>
+  <p class="hint" style="margin:8px 0 0">Giá trị nhập là điện áp mỗi pin. Pin nối tiếp cộng điện áp; hiện có ${Math.max(1,items.filter(it=>it.type==='pin').length)} pin, tổng nguồn ${f(totalVoltage(),1)} V.</p>
+  <div class="row"><button class="btn pri" data-a="applyParams">OK · Áp dụng</button></div>
+  <div class="param-result" id="paramResult">${result}</div>`;
+}
+function record(){const st=EXPS[X.i].steps[X.s];if(!st.rec)return;const r=st.rec();if(r.err){X.msg={c:'err',t:r.err};renderMain();return}
+ Object.assign(X.S,r.S||{});const key=r.key,row={cells:r.cells,key};
+ if(key!=null){const j=X.rows.findIndex(x=>x.key===key);if(j>=0)X.rows[j]=row;else X.rows.push(row)}else X.rows.push(row);
+ if(r.pt){X.pts=X.pts.filter(p=>p[0]!==r.pt[0]);X.pts.push(r.pt);X.pts.sort((a,b)=>a[0]-b[0])}
+ X.msg={c:'ok',t:'Đã ghi một dòng vào bảng số liệu.'};renderMain()}
+function briefingHTML(E){
+ return `<section class="briefing" aria-label="Đề bài, phân tích và kiến thức">
+ <h2>Yêu cầu trong PDF</h2>
+ <div class="briefing-source"><p>${E.prompt}</p><p class="briefing-meta">Nguồn: ${E.source}</p></div>
+ <h3>Phân tích việc cần làm</h3><ul>${E.analysis.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <h3>Kiến thức cần biết</h3><ul>${E.knowledge.map(x=>`<li>${x}</li>`).join('')}</ul>
+ </section>`;
+}
+function expHTML(){
+ const E=EXPS[X.i],st=E.steps[X.s],qd=X.queue.filter(qDone).length,nx=X.queue.find(q=>!qDone(q));
+ let h=`<label class="lbl" for="expSel">Bài thí nghiệm</label><select id="expSel" data-a="pick">${EXPS.map((e,i)=>`<option value="${i}" ${i===X.i?'selected':''}>Bài ${i+1}. ${e.name}</option>`).join('')}</select><p class="goal">${E.goal}</p>`;
+ h+=`<ol class="steps">${E.steps.map((s,i)=>`<li class="${i===X.s?'on':''}"><b>${i+1}. ${s.t}</b>${i===X.s?`<div class="d">${s.d}</div>`:''}</li>`).join('')}</ol>`;
+ h+=`<div class="row"><button class="btn" data-a="prev" ${X.s?'':'disabled'}>◀ Bước trước</button><button class="btn pri" data-a="next" ${X.s<E.steps.length-1?'':'disabled'}>Bước tiếp ▶</button><button class="btn" data-a="redo">Dựng lại bước này</button></div>`;
+ if(X.queue.length){h+=`<h2 style="margin-top:14px">Nối dây (${qd}/${X.queue.length})</h2><div class="row" style="margin-top:0"><button class="btn pri" data-a="wnext" ${nx?'':'disabled'}>Nối dây tiếp theo</button><button class="btn" data-a="wall" ${nx?'':'disabled'}>Nối nhanh tất cả</button></div>
+ <ul class="wq">${X.queue.map(q=>`<li class="${qDone(q)?'done':q===nx?'next':''}">${qDone(q)?'✓':q===nx?'→':'·'} ${q.cap}</li>`).join('')}</ul>`;
+  if(nx)h+=`<p class="hint">Hai đầu nối cần nối đang nhấp nháy màu vàng trên bàn thí nghiệm. Bạn có thể tự nối bằng tay.</p>`}
+ if(st.rec||st.acts){h+=`<h2 style="margin-top:14px">Đo và ghi số liệu</h2><div class="row" style="margin-top:0">${st.rec?'<button class="btn pri" data-a="rec">Ghi số liệu</button>':''}${(st.acts||[]).map((a,i)=>`<button class="btn" data-a="act" data-v="${i}">${a.label}</button>`).join('')}</div>`}
+ if(X.msg)h+=`<div class="msg ${X.msg.c}">${X.msg.t}</div>`;
+ if(X.rows.length||st.rec){h+=`<div class="tw"><table><thead><tr>${E.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${X.rows.map(r=>r.cells.map(c=>`<td>${c}</td>`).join('')).map(row=>`<tr>${row}</tr>`).join('')||`<tr><td colspan="${E.cols.length}" class="hint">Chưa có số liệu.</td></tr>`}</tbody></table></div>${X.rows.length?'<div class="row"><button class="btn" data-a="clr">Xoá bảng</button></div>':''}`}
+ if(X.rows.length)h+=`<div class="report-note"><b>Giải thích thang đo:</b> Mỗi pin hiện mặc định là 9 V; hai pin nối tiếp cho tổng 18 V. Nếu báo cáo cũ báo “quá tải” với pin 9 V, thường là do đồng hồ đang nối ở chốt thang thấp (0,6 A hoặc 3 V), chứ không phải vì điện áp 9 V tự nó làm hỏng đồng hồ. Mô phỏng có thang cao 10 A và 30 V, tự chọn thang cao khi tổng nguồn trên 3 V. Chỉ báo quá tải khi số đo thật vượt giới hạn thang (ví dụ dòng quá 10 A hoặc áp quá 30 V).</div>`;
+ const v=E.verdict?E.verdict(X.S,X.rows.map(r=>r.cells),X):null;
+ if(v)h+=`<div class="verdict ${v.ok?'ok':'no'}"><b>Kết luận từ số liệu</b><br>${v.html}</div>`;
+ if(E.rule)h+=`<details ${X.s===E.steps.length-1?'open':''}><summary>Nhắc lại quy tắc</summary><p>${E.rule}</p></details>`;
+ return h}
+function freeHTML(){return `<h2>Xây dựng tự do</h2><p class="goal" style="margin-top:0">Thêm dụng cụ ở thanh bên dưới bàn, kéo vào vị trí rồi nối dây. Ampe kế, vôn kế và đèn phản ứng ngay theo mạch bạn dựng. Mỗi pin hiển thị và cấp điện áp 9 V mặc định; pin nối tiếp cộng điện áp. Điện trở trong mô hình là 0,3 Ω mỗi pin.</p>
+ <label class="lbl">Nạp mạch mẫu</label><div class="row" style="margin-top:0">${EXPS.map((e,i)=>`<button class="btn" data-a="sample" data-v="${i}">${i+1}. ${e.name.replace(/ – .*|\(.*\)/,'').split(' ').slice(0,3).join(' ')}</button>`).join('')}</div>
+ <div class="row"><button class="btn danger" data-a="clear">Xoá toàn bộ bàn</button></div>
+ <details open><summary>Gợi ý</summary><ul style="margin:6px 0 0;padding-left:18px"><li>Ampe kế mắc nối tiếp, vôn kế mắc song song.</li><li>Dòng điện đi vào chốt đỏ của thang đã chọn (0,6/10 A hoặc 3/30 V) và ra chốt − màu đen. Mắc ngược cực kim sẽ quay ngược.</li><li>Dây điện trở: kéo con chạy C, R giữa A và C được tính theo thông số đã đặt.</li><li>La bàn đặt gần cuộn dây hoặc nam châm sẽ quay theo từ trường.</li></ul></details>`}
+function renderBenchDetails(){$('#underBench').innerHTML=mode==='exp'?`<section class="card">${parameterHTML()}</section>${briefingHTML(EXPS[X.i])}`:''}
+function renderMain(){main.innerHTML=mode==='exp'?expHTML():freeHTML()}
+const ROPT={bulb:[5,8,10,12,15,20],res:[5,10,15,20,30,47]};
+function deviceControlsHTML(it,context){
+ let h='';
+ if(context)h+=`<label class="lbl">Tên hiển thị<input type="text" maxlength="24" data-a="label" value="${escapeHTML(labelOf(it))}"></label>`;
+ if(it.type==='pin')h+=`<button class="btn" data-a="flip">Đảo cực pin</button>`;
+ if(ROPT[it.type])h+=`<label class="lbl" style="margin:0">R (Ω)</label><select data-a="setR" style="width:auto">${ROPT[it.type].map(r=>`<option ${r===it.R?'selected':''}>${r}</option>`).join('')}</select>`;
+ if(it.type==='sw')h+=`<button class="btn" data-a="tgl">${it.closed?'Mở công tắc':'Đóng công tắc'}</button>`;
+ if(it.type==='amm'||it.type==='vol'){
+  const sp=meterSpec[it.type],range=currentMeterRange(it);
+  h+=`<label class="lbl" style="margin:0">Thang đo</label><select data-a="meterRange" style="width:auto"><option value="0" ${range===0?'selected':''}>${f(sp.ranges[0],it.type==='amm'?1:0).replace(/,0$/,'')} ${sp.u}</option><option value="1" ${range===1?'selected':''}>${f(sp.ranges[1],0)} ${sp.u}</option></select>`;
+ }
+ if(it.type==='coil')h+=`<label><input type="checkbox" data-a="core" ${it.core?'checked':''}> Lõi sắt</label><label class="lbl" style="margin:0">Số vòng</label><select data-a="turns" style="width:auto">${[6,8,10,12].map(n=>`<option ${n===it.turns?'selected':''}>${n}</option>`).join('')}</select>`;
+ if(it.type==='eCore')h+=`<label class="lbl" style="margin:0">Số vòng</label><select data-a="turns" style="width:auto">${[6,8,10,12].map(n=>`<option ${n===it.turns?'selected':''}>${n}</option>`).join('')}</select>`;
+ if(it.type==='railMotor')h+=`<button class="btn" data-a="flip">Đổi chiều từ trường (N ↔ S)</button>`;
+ if(it.type==='bar'||it.type==='kit'||it.type==='uMag')h+=`<button class="btn" data-a="flip">Đổi cực nam châm</button>`;
+ if(it.type==='dayR')h+=`<div style="width:100%"><label class="lbl">Con chạy C: AC = ${it.pos} cm</label><input type="range" data-a="pos" min="0" max="100" value="${it.pos}"></div>${[20,40,60,80,100].map(L=>`<button class="btn" data-a="posn" data-v="${L}">${L}</button>`).join('')}`;
+ h+=`<button class="btn danger" data-a="del" style="margin-left:auto">Xoá</button>`;
+ return `<div class="insp-row">${h}</div>`;
+}
+function showDeviceMenu(it,x,y){
+ const menu=$('#deviceMenu');
+ menu.innerHTML=`<button class="btn menu-close" type="button" data-menu-close aria-label="Đóng">×</button><h2>Tuỳ chỉnh ${escapeHTML(NAMES[it.type])}</h2>${deviceControlsHTML(it,true)}`;
+ menu.hidden=false;
+ menu.style.left=Math.max(12,Math.min(x,window.innerWidth-menu.offsetWidth-12))+'px';
+ menu.style.top=Math.max(12,Math.min(y,window.innerHeight-menu.offsetHeight-12))+'px';
+}
+function closeDeviceMenu(){$('#deviceMenu').hidden=true}
+function refreshDeviceMenu(){
+ const menu=$('#deviceMenu');
+ if(menu.hidden||!sel||sel.k!=='i')return;
+ showDeviceMenu(byId(sel.id),parseFloat(menu.style.left)||12,parseFloat(menu.style.top)||12)
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#deviceMenu'))closeDeviceMenu()});
+window.addEventListener('resize',closeDeviceMenu);
+function renderInsp(){const it=sel&&sel.k==='i'?byId(sel.id):null;let h='<h2>Dụng cụ đang chọn</h2>';
+ if(sel&&sel.k==='w')h+=`<p class="hint" style="margin:0">Một đoạn dây nối.</p><div class="insp-row"><button class="btn danger" data-a="del">Xoá dây</button></div>`;
+ else if(!it)h+='<p class="hint" style="margin:0">Bấm vào một dụng cụ hoặc một sợi dây trên bàn để chỉnh sửa hoặc xoá.</p>';
+ else{h+=`<p style="margin:0;font-weight:600">${escapeHTML(labelOf(it))}</p>${deviceControlsHTML(it,false)}`}
+ insp.innerHTML=h}
+function onAct(a,v,el){
+ if(a==='pick')return pick(+el.value);
+ if(a==='applyParams')return applyParams();
+ if(a==='next')return loadStep(X.s+1);if(a==='prev')return loadStep(X.s-1);if(a==='redo')return loadStep(X.s);
+ if(a==='wnext')return wireNext();if(a==='wall')return wireAll();if(a==='rec')return record();
+ if(a==='act'){EXPS[X.i].steps[X.s].acts[+v].fn();X.msg=null;return renderMain()}
+ if(a==='clr'){X.rows=[];X.S={};X.pts=[];return renderMain()}
+ if(a==='sample'){clearScene();const E=EXPS[+v];E.steps[E.sample].build(ctx);wireAll();X.queue=[];hintTerms=[];recalc();return renderInsp()}
+ if(a==='clear'){clearScene();hintTerms=[];recalc();return renderInsp()}
+ const it=sel&&sel.k==='i'?byId(sel.id):null;
+ if(a==='del')return delSel();
+ if(!it)return;
+ if(a==='label'){it.label=el.value;dirty=true;return}
+ if(a==='meterRange'){setMeterRange(it,+el.value);refreshDeviceMenu();return}
+ if(a==='flip'){it.flip=!it.flip}else if(a==='setR'){it.R=+el.value}else if(a==='tgl'){it.closed=!it.closed}else if(a==='core'){it.core=el.checked}else if(a==='turns'){it.turns=+el.value}
+ else if(a==='pos'){it.pos=+el.value}else if(a==='posn'){it.pos=+v}
+ recalc();renderInsp();refreshDeviceMenu()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-menu-close]')){closeDeviceMenu();return}const b=e.target.closest('button[data-a]');if(b)onAct(b.dataset.a,b.dataset.v,b)});
+document.addEventListener('change',e=>{const b=e.target.closest('select[data-a],input[type=checkbox][data-a]');if(b)onAct(b.dataset.a,null,b)});
+document.addEventListener('input',e=>{const b=e.target.closest('input[type=range][data-a],input[type=text][data-a="label"]');if(b)onAct(b.dataset.a,null,b)});
+// palette
+const PAL=[['pin','Pin'],['sw','Công tắc'],['bulb','Bóng đèn'],['res','Điện trở'],['dayR','Dây điện trở'],['amm','Ampe kế'],['vol','Vôn kế'],['coil','Cuộn dây'],['eCore','Cuộn lõi sắt'],['uMag','Nam châm chữ U'],['compass','La bàn'],['bar','Nam châm có bánh xe'],['kit','Nam châm U + dây'],['railMotor','Thanh dẫn trượt trên ray']];
+$('#palette').innerHTML='<span class="lbl">Công cụ</span><button class="btn" data-tool="pan" aria-pressed="false">✋ Di chuyển</button><span class="lbl">Thêm dụng cụ</span>'+PAL.map(([t,n])=>`<button class="btn" data-pal="${t}">+ ${n}</button>`).join('')+'<button class="btn danger" data-a="del">Xoá mục đang chọn</button>';
+$('#palette').addEventListener('click',e=>{
+ const tool=e.target.closest('[data-tool]');
+ if(tool){activeTool=activeTool==='pan'?'select':'pan';tool.setAttribute('aria-pressed',String(activeTool==='pan'));svg.classList.toggle('pan-mode',activeTool==='pan');return}
+ const b=e.target.closest('[data-pal]');if(!b)return;
+ const t=b.dataset.pal,sp=T[t],n=items.length;
+ const x=Math.max(0,Math.min(WORLD.w-sp.w,viewport.x+(VIEW.w-sp.w)/2+(n%4-1.5)*35));
+ const y=Math.max(0,Math.min(WORLD.h-sp.h,viewport.y+(VIEW.h-sp.h)/2+(n%3-1)*35));
+ const it=addItem(t,x,y);select({k:'i',id:it.id});recalc()
+});
+function setMode(m){mode=m;$('#mExp').setAttribute('aria-pressed',m==='exp');$('#mFree').setAttribute('aria-pressed',m==='free');hintTerms=[];
+ if(m==='exp'){opts.real=false;$('#oReal').checked=false;loadStep(X.s)}
+ else{clearScene();X.queue=[];resetViewport();const E=EXPS[0];E.steps[1].build(ctx);wireAll();X.queue=[];items.find(i=>i.type==='sw').closed=true;opts.real=true;$('#oReal').checked=true;recalc();renderMain();renderBenchDetails();renderInsp()}}
+$('#mExp').onclick=()=>setMode('exp');$('#mFree').onclick=()=>setMode('free');
+$('#oHints').onchange=e=>{opts.hints=e.target.checked;dirty=true};$('#oDigital').onchange=e=>{opts.digital=e.target.checked;dirty=true};$('#oReal').onchange=e=>{opts.real=e.target.checked;dirty=true};
+window.__lab={get items(){return items},get wires(){return wires},get sim(){return sim},X,EXPS,loadStep,pick,wireAll,record,onAct,setMode,recalc,get mode(){return mode}};
+pick(0);requestAnimationFrame(tick);
+</script>
+
+</body></html>
